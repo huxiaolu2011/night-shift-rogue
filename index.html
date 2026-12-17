@@ -160,6 +160,25 @@
     .intro-title { font-size: 20px; }
     .intro-text { font-size: 13.5px; }
   }
+  #coachToast { position: fixed; z-index: 45; left: 50%; top: 66px; transform: translateX(-50%); width: min(540px, calc(100vw - 20px)); display: flex; align-items: flex-start; gap: 10px; background: #102231; border: 1px solid #3d6280; border-radius: 12px; padding: 10px 12px; box-shadow: 0 12px 35px rgba(0,0,0,.5); color: #c9d6e3; font-size: 12.5px; line-height: 1.6; }
+  #coachToast.hidden { display: none; }
+  .coach-kicker { display: block; color: #79c0ff; font-size: 10px; letter-spacing: 1px; margin-bottom: 2px; }
+  .coach-text b { color: #ffd479; }
+  .coach-close { flex: 0 0 auto; border: 1px solid #2a4b66; border-radius: 8px; background: #122a3e; color: #c9d6e3; font-family: inherit; font-size: 11px; padding: 4px 9px; cursor: pointer; }
+  .coach-close:hover { border-color: #58a6ff; color: #fff; }
+  .partner-unit.intent-targeted { animation: partnerAim 1.1s ease-in-out infinite; }
+  @keyframes partnerAim { 50% { box-shadow: 0 0 0 1px #ff7b72, 0 0 24px rgba(255,123,114,.55); } }
+  @media (prefers-reduced-motion: reduce) { .partner-unit.intent-targeted { animation: none; } }
+  .run-summary { margin: 12px 0 4px; padding: 10px 12px; border: 1px solid #2a3d53; border-radius: 10px; background: #0c1520; }
+  .run-summary h3 { margin: 0 0 8px; font-size: 14px; color: #c9d6e3; }
+  .run-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .run-stat { padding: 6px 7px; border: 1px solid #1e3347; border-radius: 7px; background: #09131d; }
+  .run-stat span { display: block; font-size: 9.5px; color: #7b8a9c; letter-spacing: .5px; }
+  .run-stat b { display: block; margin-top: 2px; font-size: 17px; color: #ffd479; }
+  .run-relics { font-size: 11.5px; line-height: 1.6; color: #9db4cc; overflow-wrap: anywhere; }
+  .save-sheet textarea { width: 100%; min-height: 126px; resize: vertical; margin: 8px 0; border: 1px solid #2a3e53; border-radius: 8px; background: #08111a; color: #c9d6e3; font: 11px/1.5 Consolas, monospace; padding: 8px; }
+  .save-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .save-msg { min-height: 18px; margin: 4px 0; font-size: 11.5px; color: #79c0ff; }
 
   #logPanel {
     flex: 1; min-height: 48px; overflow-y: auto;
@@ -823,6 +842,11 @@
     .start-panel .fine { font-size: 9.5px; line-height: 1.6; }
     .btn, .icon-btn, .tool-chip, .infra-node, .meta-tab, .meta-filter-btn { min-height: 44px; }
     .card .desc, .enemy-tag, .intent, .status-sheet-rule, .status-sheet-timing, .intro-text, .reward-desc, .shop-desc, .meta-desc { overflow-wrap: anywhere; word-break: break-word; }
+    #topbar .meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    #coachToast { top: auto; bottom: calc(218px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 12px); font-size: 12px; padding: 8px 10px; gap: 6px; }
+    .coach-close { min-height: 44px; padding: 4px 10px; }
+    .run-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .save-sheet textarea { font-size: 12px; }
   }
 
   /* 横屏手机 / 矮窗口：底部手牌回到正常文档流并允许整页滚动 */
@@ -844,6 +868,7 @@
     <div class="brand">夜班不下线<span>NIGHT SHIFT</span></div>
     <div class="top-right">
       <span class="meta" id="meta"></span>
+      <button class="icon-btn" id="saveBtn" onclick="openSaveManager()">存档</button>
       <button class="icon-btn" id="soundBtn" onclick="toggleSound()">声音:开</button>
     </div>
   </header>
@@ -870,6 +895,7 @@
   <div id="overlay" class="hidden"></div>
   <div id="statusModal" class="hidden" onclick="closeStatusDetail()"></div>
   <div id="introModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="introTitle"></div>
+  <div id="coachToast" class="hidden" role="status" aria-live="polite"></div>
   <div id="flash"></div>
   <div id="fxLayer"></div>
 </div>
@@ -2287,7 +2313,8 @@ function defaultMeta() {
     upgrades: {},
     runs: 0,
     totalScore: 0,
-    introSeen: false
+    introSeen: false,
+    coachSeen: {}
   };
 }
 function loadMeta() {
@@ -2303,6 +2330,7 @@ function loadMeta() {
   m.runs = m.runs || 0;
   m.totalScore = m.totalScore || 0;
   m.introSeen = !!m.introSeen;
+  m.coachSeen = (m.coachSeen && typeof m.coachSeen === 'object') ? m.coachSeen : {};
   DEFAULT_UNLOCKED_CARDS.forEach(function (id) { m.cards[id] = true; });
   DEFAULT_UNLOCKED_RELICS.forEach(function (id) { m.relics[id] = true; });
   return m;
@@ -2494,7 +2522,8 @@ function saveGame() {
       tools: Array.isArray(state.tools) ? state.tools.slice() : [],
       map: state.map || null,
       env: state.env || '',
-      asc: state.asc || 0
+      asc: state.asc || 0,
+      runStats: normalizeRunStats(state.runStats)
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (e) { /* ignore */ }
@@ -2614,7 +2643,8 @@ function loadGame() {
       tools: Array.isArray(d.tools) ? d.tools.filter(function (id) { return !!TOOLS[id]; }) : [],
       map: (d.map && Array.isArray(d.map.rows) && d.map.rows.length > 0) ? d.map : null,
       env: (typeof d.env === 'string' && ENVS[d.env]) ? d.env : '',
-      asc: typeof d.asc === 'number' ? d.asc : 0
+      asc: typeof d.asc === 'number' ? d.asc : 0,
+      runStats: normalizeRunStats(d.runStats)
     };
 
     if (state.phase === 'reward' && state.rewardChoices.length === 0) state.phase = 'player';
@@ -2828,7 +2858,9 @@ function addAlert(n, silent) {
   }
   if (state.alert >= ALERT_MAX) {
     state.alert = 0;
+    if (state.runStats) state.runStats.storms++;
     state.hp = Math.max(0, state.hp - ALERT_STORM_DMG);
+    if (state.runStats) state.runStats.damageTaken += ALERT_STORM_DMG;
     log('误报风暴！告警过载，你受到 ' + ALERT_STORM_DMG + ' 点伤害，告警清零。');
     sound('enemy');
     fx('hurt', ALERT_STORM_DMG);
@@ -2857,6 +2889,7 @@ function applyBudget() {
   render();
 }
 function applyRelicOnGain(id) {
+  coachOnce('relic', '<b>安全设备</b>（遗物）整局生效，不是本场临时效果；可在 HUD 的设备栏查看。');
   if (id === 'bastion') state.maxEnergy += 1;
   if (id === 'vault') { state.maxHp += 20; state.hp += 20; }
 }
@@ -3047,6 +3080,7 @@ function summonCompanion(id) {
   log('伙伴「' + t.name + '」已就位：' + t.desc);
   sound('reward');
   fx('partner', id);
+  coachOnce('partner', '<b>伙伴</b>会优先替你承伤。先点选伙伴，再出防御牌，或把带护盾的牌拖到它身上加盾；伙伴护盾下回合开始清零。');
 }
 function triggerCompanions() {
   if (!Array.isArray(state.companions)) return;
@@ -3275,6 +3309,7 @@ function playCard(index, targetIdx, partnerIdx) {
   state._blockTargetIdx = null;
   state.guardIdx = -1;
   state.cardsPlayedThisTurn = (state.cardsPlayedThisTurn || 0) + 1;
+  if (state.runStats) state.runStats.cardsPlayed++;
   if (state.turnAllDamage > 0) dealDamageAll(state.turnAllDamage);
   checkAfterAction();
   render();
@@ -3577,6 +3612,8 @@ function startBattle(forceKind) {
   const names = state.enemies.map(function (e) { return e.name; }).join('、');
   log('—— 第 ' + state.layer + ' 夜班' + prefix + ' 开始，检测到威胁：' + names + ' ——');
   guaranteeOpeningInfra();
+  if (state.floorKind === 'elite') coachOnce('elite', '精英有 <b>2 个词缀</b>，卡牌奖励四选一。先点敌人状态看词条，再决定怎么打。');
+  if (state.cards.some(function (c) { return c.id === 'allalert'; })) coachOnce('allalert', '<b>全量告警</b>会消耗当前全部告警造成伤害，告警越高越值；到 7 就要考虑降噪或打出去。');
   if (state.floorKind === 'boss') sound('boss');
   startPlayerTurn();
 }
@@ -3588,6 +3625,7 @@ function startPlayerTurn() {
   }
   if (!state.enemy) return;
   state.turns++;
+  if (state.runStats) state.runStats.turns++;
   state.block = state.nextTurnBlock || 0;
   state.nextTurnBlock = 0;
   if (Array.isArray(state.companions)) state.companions.forEach(function (cmp) { if (cmp.maxHp) cmp.block = 0; });
@@ -3681,6 +3719,7 @@ function endTurn() {
     const loss = state.endTurnLoss;
     state.endTurnLoss = 0;
     state.hp = Math.max(0, state.hp - loss);
+    if (state.runStats) state.runStats.damageTaken += loss;
     log('过载反噬：失去 ' + loss + ' 点完整性。');
     fx('hurt', loss);
     sound('hurt');
@@ -3707,6 +3746,7 @@ function cleanupDeadEnemies() {
   for (let i = state.enemies.length - 1; i >= 0; i--) {
     if (state.enemies[i].hp <= 0) {
       const dead = state.enemies.splice(i, 1)[0];
+      if (state.runStats) state.runStats.kills++;
       log('「' + dead.name + '」已被压制。');
       fx('kill', 0);
       died = true;
@@ -3867,6 +3907,7 @@ function enemyHitPlayer(e, move, dmg, note) {
   const absorbed = Math.min(state.block, dmg);
   state.block -= absorbed;
   const taken = dmg - absorbed;
+  if (taken > 0 && state.runStats) state.runStats.damageTaken += taken;
   state.hp = Math.max(0, state.hp - taken);
   log('「' + e.name + '」' + move.text + '，对你造成 ' + dmg + ' 点伤害' +
     (absorbed > 0 ? '（护盾吸收 ' + absorbed + '）' : '') +
@@ -4004,6 +4045,7 @@ function onEnemyDefeated() {
   state.companions = [];
   state.guardIdx = -1;
   updateBest();
+  if (state.runStats) state.runStats.battlesWon++;
   sound('win');
   log('第 ' + state.layer + ' 层已清空。');
 
@@ -4013,6 +4055,9 @@ function onEnemyDefeated() {
   const before = state.hp;
   state.hp = Math.min(state.maxHp, state.hp + healAmt);
   if (state.hp > before) log('喘了口气，恢复 ' + (state.hp - before) + ' 点完整性。');
+  if (kind === 'boss' && state.runStats) {
+    coachAlways('<b>第 ' + state.layer + ' 层 BOSS 已击破</b>！本局至此：消灭 ' + state.runStats.kills + ' 个威胁，误报风暴 ' + state.runStats.storms + ' 次，安全设备 ' + state.relics.length + ' 件。');
+  }
 
   openReward();
   render();
@@ -4558,7 +4603,8 @@ function resetGame() {
     roleId: lastRole,
     budget: 0, budgetApplied: false, shopItems: [], campfirePick: false,
     tools: [], attackPlayedThisTurn: false,
-    map: null, env: '', asc: 0
+    map: null, env: '', asc: 0,
+    runStats: emptyRunStats()
   };
   render();
 }
@@ -4587,6 +4633,7 @@ function beginRun(roleId) {
   const role = ROLES[roleId] || ROLES.ir;
   state.env = ENV_IDS[rand(ENV_IDS.length)];
   state.asc = ascLevel;
+  state.runStats = emptyRunStats();
   applyRole(role);
   try { localStorage.setItem('night-shift-role', role.id); } catch (e) { /* ignore */ }
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
@@ -4705,7 +4752,7 @@ function render() {
     if (Array.isArray(state.companions) && state.companions.length > 0) {
       pb.classList.remove('hidden');
       const aimedCounts = enemyTargetedPartnerCounts();
-      pb.innerHTML = '<span class="partner-label">伙伴<em>点选后出防御牌加盾</em></span>' + state.companions.map(function (cmp, i) {
+      pb.innerHTML = '<span class="partner-label">伙伴<em>点选后出防御牌加盾 · 伙伴护盾下回合开始清零</em></span>' + state.companions.map(function (cmp, i) {
         const t = COMPANIONS[cmp.id];
         if (!t) return '';
         const hasHp = !!cmp.maxHp;
@@ -4721,7 +4768,7 @@ function render() {
             '<div class="partner-eff">' + escapeHtml(t.desc) + '</div>' +
             (hasHp
               ? '<div class="partner-hp-row"><div class="partner-hpbar"><i style="width:' + pct + '%"></i></div>' +
-                '<span class="partner-hpnum">' + cmp.hp + '/' + cmp.maxHp + (cmp.block > 0 ? ' · 盾 ' + cmp.block : '') + '</span></div>'
+                '<span class="partner-hpnum" title="伙伴护盾下回合开始清零">' + cmp.hp + '/' + cmp.maxHp + (cmp.block > 0 ? ' · 盾 ' + cmp.block + ' · 下回合清零' : '') + '</span></div>'
               : '<div class="partner-hp-row"><span class="partner-hpnum">支援型 · 无限</span></div>') +
           '</div>' +
           (isGuard ? '<span class="partner-guard-mark">护盾目标</span>' : '') +
@@ -5096,6 +5143,132 @@ function showTerm(term) {
   try { const b = document.querySelector('#statusModal .status-close'); if (b && b.focus) b.focus(); } catch (err) { /* ignore */ }
 }
 
+function emptyRunStats() {
+  return { kills: 0, storms: 0, cardsPlayed: 0, damageTaken: 0, turns: 0, battlesWon: 0 };
+}
+function normalizeRunStats(src) {
+  const r = emptyRunStats();
+  if (src && typeof src === 'object') Object.keys(r).forEach(function (k) { if (typeof src[k] === 'number' && isFinite(src[k])) r[k] = src[k]; });
+  return r;
+}
+
+let coachQueue = [];
+let coachOpen = false;
+function coachOnce(key, text) {
+  if (!meta || !text) return;
+  if (!meta.coachSeen || typeof meta.coachSeen !== 'object') meta.coachSeen = {};
+  if (meta.coachSeen[key]) return;
+  meta.coachSeen[key] = true;
+  saveMeta();
+  coachAlways(text);
+}
+function coachAlways(text) {
+  if (!text) return;
+  coachQueue.push(text);
+  if (!coachOpen) showNextCoach();
+}
+function showNextCoach() {
+  const el = $('coachToast');
+  if (!el || !coachQueue.length) return;
+  coachOpen = true;
+  const text = coachQueue.shift();
+  el.innerHTML = '<div><span class="coach-kicker">值班提示</span><div class="coach-text">' + text + '</div></div>' +
+    '<button type="button" class="coach-close" onclick="closeCoach()">知道了</button>';
+  el.classList.remove('hidden');
+}
+function closeCoach() {
+  const el = $('coachToast');
+  if (el) { el.classList.add('hidden'); el.innerHTML = ''; }
+  coachOpen = false;
+  if (coachQueue.length) setTimeout(showNextCoach, 200);
+}
+function askConfirm(text) {
+  try { return (typeof confirm === 'function') ? !!confirm(text) : true; } catch (e) { return true; }
+}
+function buildBackupString() {
+  try { saveGame(); } catch (e) { /* ignore */ }
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { saved = null; }
+  return JSON.stringify({ kind: 'night-shift-backup', version: 1, exportedAt: new Date().toISOString(), meta: meta || null, save: saved });
+}
+function openSaveManager() {
+  const modal = $('statusModal');
+  if (!modal) return;
+  modal.innerHTML = '<div class="status-sheet save-sheet" role="dialog" aria-modal="true" aria-labelledby="statusDetailTitle" onclick="event.stopPropagation()">' +
+    '<div class="status-sheet-head"><span class="status-sheet-kicker">浏览器本地存档</span></div>' +
+    '<h3 id="statusDetailTitle" class="status-sheet-title">存档备份</h3>' +
+    '<div class="status-sheet-rule">自动存档只存在这个浏览器里。清理缓存或换设备前，先复制一份字符串；导入会覆盖当前对局和局外进度。</div>' +
+    '<textarea id="saveTextBox" aria-label="存档字符串" spellcheck="false"></textarea>' +
+    '<div id="saveMsg" class="save-msg" role="status"></div>' +
+    '<div class="save-actions">' +
+      '<button type="button" class="btn secondary status-close" onclick="copySaveText()">复制导出串</button>' +
+      '<button type="button" class="btn secondary status-close" onclick="importSaveText()">导入存档</button>' +
+      '<button type="button" class="btn secondary status-close" onclick="resetRunFromSavePanel()">重置本局</button>' +
+      '<button type="button" class="btn ghost status-close" onclick="closeStatusDetail()">关闭</button>' +
+    '</div>' +
+  '</div>';
+  modal.classList.remove('hidden');
+  const box = document.getElementById('saveTextBox');
+  if (box) box.value = buildBackupString();
+}
+function copySaveText() {
+  const box = $('saveTextBox');
+  const msg = $('saveMsg');
+  if (!box) return;
+  box.focus();
+  box.select();
+  let copied = false;
+  try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(box.value); copied = true; } } catch (e) { /* ignore */ }
+  if (!copied) { try { copied = document.execCommand && document.execCommand('copy'); } catch (e) { copied = false; } }
+  if (msg) msg.textContent = copied ? '已复制到剪贴板。' : '已选中文本，请手动复制（长按或 Ctrl+C）。';
+}
+function importSaveText() {
+  const box = $('saveTextBox');
+  const msg = $('saveMsg');
+  if (!box) return;
+  const raw = String(box.value || '').trim();
+  if (!raw) { if (msg) msg.textContent = '请先粘贴存档字符串。'; return; }
+  let obj;
+  try { obj = JSON.parse(raw); } catch (e) { if (msg) msg.textContent = '不是有效的 JSON 存档字符串。'; return; }
+  let backupMeta = null;
+  let backupSave = null;
+  if (obj && obj.kind === 'night-shift-backup' && obj.version === 1) {
+    backupMeta = (obj.meta && typeof obj.meta === 'object') ? obj.meta : null;
+    backupSave = obj.save;
+  } else if (obj && obj.v === 1 && Array.isArray(obj.cards)) {
+    backupSave = obj;
+  } else {
+    if (msg) msg.textContent = '无法识别：不是本游戏的备份格式。';
+    return;
+  }
+  if (backupSave && (!Array.isArray(backupSave.cards) || typeof backupSave.layer !== 'number' || typeof backupSave.hp !== 'number')) {
+    if (msg) msg.textContent = '存档缺少必要字段，未导入。';
+    return;
+  }
+  if (!askConfirm('导入会覆盖当前对局和局外进度，确定继续吗？')) return;
+  try {
+    if (backupMeta) localStorage.setItem(META_KEY, JSON.stringify(backupMeta));
+    if (backupSave) localStorage.setItem(SAVE_KEY, JSON.stringify(backupSave));
+    else localStorage.removeItem(SAVE_KEY);
+  } catch (e) { if (msg) msg.textContent = '浏览器拒绝写入本地存档。'; return; }
+  meta = loadMeta();
+  if (backupSave) {
+    if (!loadGame()) { if (msg) msg.textContent = '存档校验失败，未载入。'; return; }
+  } else {
+    resetGame();
+  }
+  closeStatusDetail();
+  render();
+  coachAlways('<b>存档已导入</b>。' + (backupSave ? '已回到备份时的值班进度。' : '当前没有进行中的对局。'));
+}
+function resetRunFromSavePanel() {
+  if (!askConfirm('重置本局会删除当前进行中的存档，局外进度保留。确定重置吗？')) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  closeStatusDetail();
+  resetGame();
+  coachAlways('<b>本局已重置</b>。局外加班费和图鉴保留。');
+}
+
 function renderOverlay() {
   const ov = $('overlay');
   const p = state.phase;
@@ -5333,7 +5506,7 @@ function renderOverlay() {
     ov.innerHTML =
       '<div class="panel">' +
         '<h2>排障整理节点<span class="sub">第 ' + state.layer + ' 层 · 移除或强化一张牌</span></h2>' +
-        '<p class="lead">每 4 层一次的整理机会。点选一张牌：可以把它永久移除，或强化成 + 版本（每种牌只能强化一次）。</p>' +
+        '<p class="lead">本层是排障整理节点。点选一张牌：可以把它永久移除，或强化成 + 版本（每种牌只能强化一次）。</p>' +
         '<div class="trim-grid">' + cards + '</div>' +
         previewHtml +
         '<div class="trim-actions">' +
@@ -5478,11 +5651,21 @@ function renderOverlay() {
 
   if (p === 'gameover') {
     ov.classList.remove('hidden');
+    const rs = normalizeRunStats(state.runStats);
+    const relicNames = state.relics.length ? state.relics.map(function (id) { return RELICS[id] ? RELICS[id].name : id; }).join('、') : '无';
     ov.innerHTML =
       '<div class="panel">' +
         '<h2>系统失陷</h2>' +
         '<p class="lead">你在第 <b>' + state.layer + '</b> 层倒下了。最高纪录：第 <b>' + getBest() + '</b> 层。</p>' +
         '<p class="lead">本局结算：获得 <b>+' + (state.lastGain || 0) + '</b> 加班费。当前加班费：<b>' + (meta ? meta.points : 0) + '</b>。</p>' +
+        '<div class="run-summary"><h3>本局值班统计</h3><div class="run-stats">' +
+          '<div class="run-stat"><span>到达层数</span><b>' + state.layer + '</b></div>' +
+          '<div class="run-stat"><span>消灭威胁</span><b>' + rs.kills + '</b></div>' +
+          '<div class="run-stat"><span>误报风暴</span><b>' + rs.storms + '</b></div>' +
+          '<div class="run-stat"><span>打出卡牌</span><b>' + rs.cardsPlayed + '</b></div>' +
+          '<div class="run-stat"><span>承受伤害</span><b>' + rs.damageTaken + '</b></div>' +
+          '<div class="run-stat"><span>值班回合</span><b>' + rs.turns + '</b></div>' +
+        '</div><div class="run-relics"><b>安全设备：</b>' + escapeHtml(relicNames) + '</div></div>' +
         '<p class="lead">日志已替你记下这一晚的全部告警，下一班再战。</p>' +
         '<div class="start-actions">' +
           '<button class="btn primary" onclick="restartRun()">再值一班（同岗位）</button>' +
