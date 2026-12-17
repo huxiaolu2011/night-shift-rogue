@@ -525,7 +525,7 @@
   }
 
   /* ---- 初始界面 · 夜班不下线 ---- */
-  .start-panel { position: relative; max-width: 1080px; padding: 26px 32px 20px; overflow: hidden; border-color: #2b4652;
+  .start-panel { position: relative; max-width: 1080px; padding: 26px 32px 20px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-color: #2b4652;
     background: radial-gradient(1000px 460px at 12% -18%, rgba(46,160,67,.23), transparent 60%), radial-gradient(700px 400px at 100% 0%, rgba(47,129,247,.14), transparent 62%), linear-gradient(160deg, #0e1923, #0c1118 60%, #0a0f16);
     box-shadow: 0 28px 90px rgba(0,0,0,.65), 0 0 70px rgba(63,185,80,.08); }
   .start-panel::before { content: ""; position: absolute; inset: 0; pointer-events: none;
