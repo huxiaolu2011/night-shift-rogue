@@ -1,10 +1,10 @@
-# 网安值班肉鸽 · NIGHT SHIFT
+# 夜班不下线 · NIGHT SHIFT
 
 **在线直接玩：<https://huxiaolu2011.github.io/night-shift-rogue/>**
 
-手机、电脑都可以直接点开，进度存在浏览器本地。
+> 网安值班肉鸽 · 把告警撑到天亮。
 
-这是一个单文件原生网页小游戏（HTML/CSS/JS，无外部依赖、不收集数据）。仓库里的 `index.html` 即完整游戏。
+手机、电脑都可以直接点开，进度存在浏览器本地。这是一个单文件原生网页小游戏（HTML/CSS/JS，无外部依赖、不收集数据）。仓库里的 `index.html` 即完整游戏。
 
 想离线玩：下载 `index.html`，用浏览器打开即可。
 

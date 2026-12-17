@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>网安值班肉鸽 · NIGHT SHIFT</title>
+<title>夜班不下线 · NIGHT SHIFT</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -524,6 +524,70 @@
     50% { box-shadow: 0 0 0 1px #56d364, 0 0 16px rgba(86,211,100,.35); }
   }
 
+  /* ---- 初始界面 · 夜班不下线 ---- */
+  .start-panel { position: relative; max-width: 1080px; padding: 26px 32px 20px; overflow: hidden; border-color: #2b4652;
+    background: radial-gradient(1000px 460px at 12% -18%, rgba(46,160,67,.23), transparent 60%), radial-gradient(700px 400px at 100% 0%, rgba(47,129,247,.14), transparent 62%), linear-gradient(160deg, #0e1923, #0c1118 60%, #0a0f16);
+    box-shadow: 0 28px 90px rgba(0,0,0,.65), 0 0 70px rgba(63,185,80,.08); }
+  .start-panel::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(100,165,125,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(100,165,125,.075) 1px, transparent 1px);
+    background-size: 34px 34px; -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 64%); mask-image: linear-gradient(to bottom, black 0%, transparent 64%); }
+  .start-panel > * { position: relative; z-index: 1; }
+  .start-hero { display: grid; grid-template-columns: minmax(0,1fr) 285px; gap: 16px; align-items: center; padding-bottom: 10px; }
+  .hero-title-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .hero-title { margin: 8px 0 0 !important; font-size: clamp(40px, 4.3vw, 58px) !important; line-height: 1.05; letter-spacing: 3px; color: #f0f7ff !important; text-shadow: 0 0 40px rgba(86,211,100,.22), 0 2px 0 rgba(0,0,0,.35); }
+  .hero-live { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; letter-spacing: 1px; color: #7fe08f; border: 1px solid #2e6142; background: rgba(18,48,31,.72); border-radius: 99px; padding: 3px 8px; white-space: nowrap; }
+  .hero-live i { width: 6px; height: 6px; border-radius: 50%; background: #56d364; box-shadow: 0 0 7px #56d364; animation: heroBlink 1.7s ease-in-out infinite; }
+  @keyframes heroBlink { 0%, 100% { opacity: .35; box-shadow: 0 0 3px #56d364; } 50% { opacity: 1; box-shadow: 0 0 10px #56d364; } }
+  .hero-sub { margin-top: 4px; color: #d5e3f0; font-size: 17px; font-weight: 700; letter-spacing: 3px; }
+  .hero-sub span { color: #6fa08a; font-size: 10px; letter-spacing: 2px; font-weight: 400; margin-left: 4px; }
+  .hero-copy .lead { margin: 12px 0 14px; font-size: 13.5px; line-height: 1.75; max-width: 650px; }
+  .hero-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero-stat { display: flex; flex-direction: column; gap: 1px; min-width: 86px; padding: 5px 10px; border: 1px solid #2a3d4f; border-radius: 8px; background: rgba(7,14,21,.6); }
+  .hero-stat span { font-size: 9.5px; letter-spacing: 1px; color: #6f8798; }
+  .hero-stat b { font-size: 13px; color: #e6edf3; }
+  .hero-art { justify-self: end; width: 270px; height: 200px; max-width: 100%; opacity: .96; filter: drop-shadow(0 0 20px rgba(63,185,80,.12)); }
+  .hero-art svg { display: block; width: 100%; height: 100%; }
+  .continue-card { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin: 2px 0 14px; padding: 10px 14px; border: 1px solid #4b6f4f; border-radius: 10px; background: linear-gradient(90deg, rgba(23,52,36,.78), rgba(15,27,26,.35)); color: #e6edf3; font-family: inherit; cursor: pointer; transition: border-color .12s, transform .12s, box-shadow .12s; }
+  .continue-card:hover { border-color: #56d364; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  .continue-tag { font-size: 9.5px; letter-spacing: 1px; color: #56d364; white-space: nowrap; }
+  .continue-title { flex: 1; font-size: 13.5px; font-weight: 700; color: #e6edf3; }
+  .continue-meta { font-size: 10px; color: #7f9a8c; white-space: nowrap; }
+  .continue-arrow { font-size: 17px; color: #56d364; }
+  .quickstart { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin: 4px 0 14px; }
+  .qs-step { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #233744; border-radius: 9px; background: rgba(10,18,26,.55); font-size: 10.5px; line-height: 1.45; color: #8fa3b8; }
+  .qs-step b { display: block; color: #dce8f4; font-size: 12px; }
+  .qs-no { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: #56d364; border: 1px solid #2b5a3e; border-radius: 6px; padding: 2px 5px; letter-spacing: 1px; background: #0d1c15; }
+  .start-panel .role-title { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: #9fb2c6; letter-spacing: 1px; }
+  .sec-no { font-size: 10px; color: #56d364; border: 1px solid #2a5145; border-radius: 4px; padding: 0 5px; letter-spacing: 1px; }
+  .role-title-hint { margin-left: 4px; font-size: 10.5px; font-weight: 400; letter-spacing: 0; color: #5d7082; }
+  .start-panel .role-list { gap: 10px; margin: 8px 0 4px; }
+  .start-panel .role-card { background: linear-gradient(160deg, #15212f, #111923); border-color: #2a3c4f; }
+  .start-panel .role-card:hover { border-color: var(--role-color, #4a6a94); box-shadow: 0 14px 32px rgba(0,0,0,.45); }
+  .role-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .role-glyph { font-family: "Cascadia Code", Consolas, monospace; font-size: 10.5px; font-weight: 700; letter-spacing: 1px; border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; opacity: .9; }
+  .role-go-arrow { display: inline-block; margin-left: 3px; transition: transform .12s; }
+  .role-card:hover .role-go-arrow { transform: translateX(4px); }
+  .start-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .start-controls .asc-row { margin-top: 0; }
+  .start-actions { margin-top: 0; }
+  .meta-cta { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 12.5px; }
+  .meta-cta b { color: #ffd479; font-size: 11.5px; }
+  .briefing { margin-top: 14px; border: 1px solid #243547; border-radius: 10px; background: rgba(8,13,20,.55); }
+  .briefing[open] { background: #0b131d; }
+  .briefing summary { display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; padding: 10px 13px; font-size: 12.5px; color: #a9bbcd; }
+  .briefing summary::-webkit-details-marker { display: none; }
+  .briefing summary span { color: #e6edf3; font-weight: 700; }
+  .briefing summary em { flex: 1; font-style: normal; font-size: 10.5px; color: #658095; }
+  .briefing summary i { font-style: normal; color: #56d364; font-size: 17px; line-height: 1; transition: transform .15s; }
+  .briefing[open] summary i { transform: rotate(45deg); }
+  .briefing .rules { margin: 0; padding: 2px 15px 14px; font-size: 12.5px; }
+  .start-panel .fine { margin-top: 12px; }
+  @media (max-width: 900px) {
+    .start-hero { grid-template-columns: 1fr; }
+    .hero-art { display: none; }
+    .quickstart { grid-template-columns: 1fr; }
+  }
+
   @media (max-width: 720px) {
     html, body { height: auto; min-height: 100%; overflow-y: auto; }
     #app { padding: 10px; height: auto; min-height: 100vh; }
@@ -543,7 +607,7 @@
 <body>
 <div id="app">
   <header id="topbar">
-    <div class="brand">网安值班肉鸽<span>NIGHT SHIFT</span></div>
+    <div class="brand">夜班不下线<span>NIGHT SHIFT</span></div>
     <div class="top-right">
       <span class="meta" id="meta"></span>
       <button class="icon-btn" id="soundBtn" onclick="toggleSound()">声音:开</button>
@@ -571,7 +635,7 @@
 
 <script>
 /* ============================================================
-   网安值班肉鸽 · NIGHT SHIFT
+   夜班不下线 · NIGHT SHIFT
    单文件网页游戏，纯原生 JS，无依赖。
    含：存档续玩 / Web Audio 音效 / 精英层 / Boss / SVG 美术
    ============================================================ */
@@ -1776,6 +1840,37 @@ function heroArt() {
     '</svg>';
 }
 
+function startHeroArt() {
+  return '<svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<defs>' +
+      '<radialGradient id="nhGlow" cx="50%" cy="46%" r="58%"><stop offset="0%" stop-color="#3fb950" stop-opacity=".3"/><stop offset="100%" stop-color="#3fb950" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="nhShield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#79e08a"/><stop offset="1" stop-color="#2f81f7"/></linearGradient>' +
+    '</defs>' +
+    '<circle cx="150" cy="105" r="102" fill="url(#nhGlow)"/>' +
+    '<g fill="none" stroke="#2e6b4a" stroke-width="1.2" opacity=".68">' +
+      '<circle cx="150" cy="105" r="82" stroke-dasharray="2 7"/>' +
+      '<circle cx="150" cy="105" r="64"/>' +
+      '<path d="M150 13v184M56 105h188" stroke-opacity=".4"/>' +
+    '</g>' +
+    '<g fill="none" stroke="#56d364" stroke-width="1.4" opacity=".75">' +
+      '<path d="M150 105 L218 49"/><circle cx="218" cy="49" r="3.5" fill="#56d364"/>' +
+      '<circle cx="83" cy="153" r="2.4" fill="#f0883e"/><circle cx="92" cy="62" r="1.8" fill="#f0883e"/>' +
+    '</g>' +
+    '<path d="M150 47 L201 65 V108 C201 143 179 165 150 175 C121 165 99 143 99 108 V65 Z" fill="#0b1b18" stroke="url(#nhShield)" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<rect x="134" y="93" width="32" height="26" rx="5" fill="none" stroke="#79c0ff" stroke-width="2"/>' +
+    '<path d="M140 93 v-6 a10 10 0 0 1 20 0 v6" fill="none" stroke="#79c0ff" stroke-width="2"/>' +
+    '<circle cx="150" cy="104" r="3" fill="#79c0ff"/><path d="M150 107 v6" stroke="#79c0ff" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<g font-family="monospace" font-size="9" fill="#5b8d77">' +
+      '<text x="12" y="28">SHIFT 00:00</text>' +
+      '<text x="12" y="212" fill="#3fb950">STATUS: WATCHING</text>' +
+      '<text x="217" y="212">08:00 OFF</text>' +
+    '</g>' +
+    '<g fill="none" stroke="#2f81f7" stroke-width="1.3" opacity=".55">' +
+      '<path d="M7 54 V38 H23 M277 38 H293 V54 M7 174 V190 H23 M277 190 H293 V174"/>' +
+    '</g>' +
+  '</svg>';
+}
+
 function partnerIcon(id) {
   const t = COMPANIONS[id];
   const c = (t && t.color) || '#3fb950';
@@ -2051,7 +2146,7 @@ function getSaveInfo() {
     if (!raw) return null;
     const d = JSON.parse(raw);
     if (!d || d.v !== 1 || typeof d.layer !== 'number' || !Array.isArray(d.cards)) return null;
-    return { layer: d.layer, hp: d.hp, floorKind: d.floorKind || 'normal', roleId: d.roleId || 'ir' };
+    return { layer: d.layer, hp: d.hp, floorKind: d.floorKind || 'normal', roleId: d.roleId || 'ir', env: d.env || '', asc: d.asc || 0 };
   } catch (e) { return null; }
 }
 function saveGame() {
@@ -4310,23 +4405,28 @@ function renderOverlay() {
     let continueHtml = '';
     if (save) {
       const sr = ROLES[save.roleId] || ROLES.ir;
-      continueHtml = '<div class="continue-row">' +
-        '<button class="btn primary" onclick="continueGame()">继续上次值班 · ' + escapeHtml(sr.name) + ' · 第 ' + save.layer + ' 层</button>' +
-      '</div>';
+      const saveEnv = save.env && ENVS[save.env] ? ENVS[save.env].name : '';
+      continueHtml = '<button class="continue-card" onclick="continueGame()">' +
+        '<span class="continue-tag">上次值班未结束</span>' +
+        '<span class="continue-title">继续 · ' + escapeHtml(sr.name) + ' · 第 ' + save.layer + ' 层</span>' +
+        '<span class="continue-meta">完整性 ' + save.hp + (save.asc ? ' · 危机 ' + save.asc : '') + (saveEnv ? ' · ' + escapeHtml(saveEnv) : '') + '</span>' +
+        '<span class="continue-arrow">→</span>' +
+      '</button>';
     }
+    const roleGlyphs = { ir: 'IR', red: 'PT', arch: 'AR' };
     const roles = Object.keys(ROLES).map(function (rid) {
       const r = ROLES[rid];
       const relicNames = r.relics.length > 0
         ? r.relics.map(function (id) { return RELICS[id].name; }).join('、')
         : '';
-      return '<div class="role-card" onclick="beginRun(\'' + rid + '\')" style="border-top-color:' + r.color + '">' +
-        '<div class="role-kicker">' + escapeHtml(r.tag) + '</div>' +
+      return '<div class="role-card" onclick="beginRun(\'' + rid + '\')" style="border-top-color:' + r.color + '; --role-color:' + r.color + '">' +
+        '<div class="role-top"><span class="role-glyph" style="color:' + r.color + '">' + (roleGlyphs[rid] || 'OC') + '</span><span class="role-kicker">' + escapeHtml(r.tag) + '</span></div>' +
         '<div class="role-name">' + escapeHtml(r.name) + '</div>' +
         '<div class="role-desc">' + escapeHtml(r.desc) + '</div>' +
         '<div class="role-passive">被动 · ' + escapeHtml(r.passive) + '：' + escapeHtml(r.passiveDesc) + '</div>' +
         '<div class="role-arch">绑定流派：' + escapeHtml(ARCH_INFO[r.mainArch].name) + '（主） / ' + escapeHtml(ARCH_INFO[r.subArch].name) + '（副）</div>' +
         '<div class="role-stats">完整性 ' + (r.hp + metaLevel('hp') * 5) + ' · 算力 ' + (r.energy + (metaLevel('energy') ? 1 : 0)) + (relicNames ? ' · 初始设备 ' + escapeHtml(relicNames) : '') + '</div>' +
-        '<div class="role-go">以此岗位开始 →</div>' +
+        '<div class="role-go">以此岗位开始 <span class="role-go-arrow">→</span></div>' +
       '</div>';
     }).join('');
     const ascMax = ascUnlockedMax();
@@ -4340,34 +4440,56 @@ function renderOverlay() {
       '<button class="btn secondary small" onclick="changeAsc(1)"' + (ascLevel >= ascMax ? ' disabled' : '') + '>+</button>' +
       '<span class="asc-hint">' + ascHint + '</span>' +
     '</div>';
+    const heroStats = '<div class="hero-stats">' +
+      '<div class="hero-stat"><span>最高纪录</span><b>' + (getBest() > 0 ? '第 ' + getBest() + ' 层' : '待刷新') + '</b></div>' +
+      '<div class="hero-stat"><span>手头加班费</span><b>' + (meta ? meta.points : 0) + '</b></div>' +
+      '<div class="hero-stat"><span>已值夜班</span><b>' + ((meta && meta.runs) ? meta.runs : 0) + ' 班</b></div>' +
+    '</div>';
+    const quickstart = '<div class="quickstart">' +
+      '<div class="qs-step"><span class="qs-no">01</span><span><b>选路线</b>在值班路线图上挑下一站</span></div>' +
+      '<div class="qs-step"><span class="qs-no">02</span><span><b>看意图</b>谁要打你、打哪个伙伴，全都写明</span></div>' +
+      '<div class="qs-step"><span class="qs-no">03</span><span><b>出牌</b>叠盾、压制、过牌，活到下一层</span></div>' +
+    '</div>';
     ov.innerHTML =
-      '<div class="panel">' +
-        '<div class="intro-kicker">SECURITY OPERATIONS · NIGHT SHIFT</div>' +
-        '<h1>网安值班肉鸽</h1>' +
-        '<p class="lead">你是今晚唯一的值班安全工程师。威胁按夜班一层层涌来，手牌就是你的应急工具箱：封禁、打补丁、日志审计、蜜罐部署……还有从 SDL、渗透测试、代码扫描里练出来的手段。</p>' +
-        '<div class="rules">' +
-          '<div><b>系统完整性</b>：归零就下班；<b>算力</b>每回合刷新；<b>压制</b>清空所有威胁即通过这一夜。</div>' +
-          '<div>普通层会出现 <b>1~3 个威胁</b>：点击敌人选中目标，或把卡牌<b>拖到敌人身上</b>攻击它。</div>' +
-          '<div>敌人意图会显示<b>攻击指向</b>：可能绕过前排直接打你，或群攻你+所有前排伙伴；被瞄准的伙伴会标红。</div>' +
-          '<div>部分防御伙伴（防火墙、WAF 云防护、EDR 探针、蜜罐网络、零信任网关）有<b>生命值</b>（随层数成长），会优先替你挨打；点选伙伴后再出防御牌，或把带护盾的牌拖到伙伴身上，就能给它加盾（伙伴护盾每回合刷新）。</div>' +
-          '<div>每过一层三选一拿牌；第 3 层起每 3 层奖励安全设备（遗物）。</div>' +
-          '<div>卡牌有 <b>普通 / 稀有 / 史诗 / 传说</b> 四档稀有度：三选一保底至少 1 张稀有以上，并按你的<b>职业绑定流派</b>保底（主 + 副）。</div>' +
-          '<div>每层从 <b>值班路线图</b> 里选下一站（绿色节点可点）：普通威胁、精英、整理节点、事件、采购柜、篝火；每 10 层一个 <b>BOSS</b>，走完进入下一章。</div>' +
-          '<div>每局随机一个 <b>值班环境</b>（如周一早高峰、预算冻结、等保突击），会改变整局规则；地图顶部和顶栏可见。</div>' +
-          '<div><b>危机等级</b>：击败第 10 层 BOSS 后解锁，之后每 10 层再解锁 1 级（最高 8 级）。每级敌人生命 +10%、伤害 +5%，可在开局前调整。</div>' +
-          '<div><b>预算</b>：不会自动发放——每进一次采购柜，向大老板打报告申请经费，批多少看心情（经常被砍），用来买卡、遗物和补给。</div>' +
-          '<div><b>应急工具</b>：采购柜出售一次性工具；战斗中在工具栏点击使用，不占算力，用后消失。</div>' +
-          '<div><b>告警</b>：每回合 +1；每 3 点让敌人伤害 +1，到 10 触发 <b>误报风暴</b>（受 6 点伤害并清零）。</div>' +
-          '<div>无尽模式，自动存档，关掉页面也能接着值班。</div>' +
+      '<div class="panel start-panel">' +
+        '<div class="start-hero">' +
+          '<div class="hero-copy">' +
+            '<div class="intro-kicker">SECURITY OPERATIONS · NIGHT SHIFT</div>' +
+            '<div class="hero-title-row"><h1 class="hero-title">夜班不下线</h1><span class="hero-live"><i></i>SOC · 守夜中</span></div>' +
+            '<div class="hero-sub">网安值班肉鸽 <span>NIGHT SHIFT ROGUE</span></div>' +
+            '<p class="lead">告警不睡，你也别睡。今晚你是唯一的值班安全工程师——手牌就是你的应急工具箱，在威胁涌来之前，把这一夜撑到天亮。</p>' +
+            heroStats +
+          '</div>' +
+          '<div class="hero-art" aria-hidden="true">' + startHeroArt() + '</div>' +
         '</div>' +
         continueHtml +
-        '<div class="role-title">' + (save ? '新开一局 · 选择开局岗位（会覆盖当前存档）' : '选择开局岗位') + '</div>' +
+        quickstart +
+        '<div class="role-title"><span class="sec-no">01</span><span>选择今晚的值班岗位</span><span class="role-title-hint">' + (save ? '新开一局会覆盖当前存档' : '点击岗位直接开局') + '</span></div>' +
         '<div class="role-list">' + roles + '</div>' +
-        ascHtml +
-        '<div class="start-actions" style="margin-top:12px">' +
-          '<button class="btn secondary" onclick="openMeta(\'cards\')">卡牌图鉴与局外养成 · 当前加班费 ' + (meta ? meta.points : 0) + '</button>' +
+        '<div class="start-controls">' + ascHtml +
+          '<div class="start-actions">' +
+            '<button class="btn secondary meta-cta" onclick="openMeta(\'cards\')"><span>卡牌图鉴与局外养成</span><b>加班费 ' + (meta ? meta.points : 0) + '</b></button>' +
+          '</div>' +
         '</div>' +
-        '<p class="fine">纯本地单文件小游戏，不需要联网，进度只存在你的浏览器里。</p>' +
+        '<details class="briefing">' +
+          '<summary><span>值班简报</span><em>第一次值班？展开看 1 分钟规则</em><i>＋</i></summary>' +
+          '<div class="rules">' +
+            '<div><b>系统完整性</b>：归零就下班；<b>算力</b>每回合刷新；<b>压制</b>清空所有威胁即通过这一夜。</div>' +
+            '<div>普通层会出现 <b>1~3 个威胁</b>：点击敌人选中目标，或把卡牌<b>拖到敌人身上</b>攻击它。</div>' +
+            '<div>敌人意图会显示<b>攻击指向</b>：可能绕过前排直接打你，或群攻你+所有前排伙伴；被瞄准的伙伴会标红。</div>' +
+            '<div>部分防御伙伴（防火墙、WAF 云防护、EDR 探针、蜜罐网络、零信任网关）有<b>生命值</b>（随层数成长），会优先替你挨打；点选伙伴后再出防御牌，或把带护盾的牌拖到伙伴身上，就能给它加盾（伙伴护盾每回合刷新）。</div>' +
+            '<div>每过一层三选一拿牌；第 3 层起每 3 层奖励安全设备（遗物）。</div>' +
+            '<div>卡牌有 <b>普通 / 稀有 / 史诗 / 传说</b> 四档稀有度：三选一保底至少 1 张稀有以上，并按你的<b>职业绑定流派</b>保底（主 + 副）。</div>' +
+            '<div>每层从 <b>值班路线图</b> 里选下一站（绿色节点可点）：普通威胁、精英、整理节点、事件、采购柜、篝火；每 10 层一个 <b>BOSS</b>，走完进入下一章。</div>' +
+            '<div>每局随机一个 <b>值班环境</b>（如周一早高峰、预算冻结、等保突击），会改变整局规则；地图顶部和顶栏可见。</div>' +
+            '<div><b>危机等级</b>：击败第 10 层 BOSS 后解锁，之后每 10 层再解锁 1 级（最高 8 级）。每级敌人生命 +10%、伤害 +5%，可在开局前调整。</div>' +
+            '<div><b>预算</b>：不会自动发放——每进一次采购柜，向大老板打报告申请经费，批多少看心情（经常被砍），用来买卡、遗物和补给。</div>' +
+            '<div><b>应急工具</b>：采购柜出售一次性工具；战斗中在工具栏点击使用，不占算力，用后消失。</div>' +
+            '<div><b>告警</b>：每回合 +1；每 3 点让敌人伤害 +1，到 10 触发 <b>误报风暴</b>（受 6 点伤害并清零）。</div>' +
+            '<div>无尽模式，自动存档，关掉页面也能接着值班。</div>' +
+          '</div>' +
+        '</details>' +
+        '<p class="fine">单文件离线可玩 · 自动存档只存在本机浏览器里 · 不收集任何数据</p>' +
       '</div>';
     return;
   }
