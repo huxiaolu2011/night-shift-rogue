@@ -15,7 +15,7 @@
     -webkit-font-smoothing: antialiased;
   }
   #app {
-    max-width: 1080px; height: 100vh; margin: 0 auto;
+    max-width: 1400px; height: 100vh; margin: 0 auto;
     padding: 14px 16px 12px;
     display: flex; flex-direction: column; gap: 10px;
   }
@@ -104,6 +104,30 @@
   .status-chip.vuln { color: #ffa657; border-color: #6b4620; }
   .status-chip.affix { color: #ffd479; border-color: #6b5a1a; }
   .status-chip.rage { color: #ff7b72; border-color: #7a2a24; }
+  .status-chip.clickable { font-family: inherit; cursor: pointer; padding: 3px 8px; appearance: none; -webkit-appearance: none; }
+  .status-chip.clickable:hover { filter: brightness(1.2); border-color: currentColor; }
+  .status-chip.clickable:focus-visible { outline: 2px solid #58a6ff; outline-offset: 1px; }
+  .status-chip .status-i { display: inline-block; margin-left: 4px; font-size: 9px; opacity: .65; }
+  #statusModal { position: fixed; inset: 0; z-index: 55; display: flex; align-items: flex-end; justify-content: center; padding: 14px; background: rgba(4,8,13,.72); }
+  #statusModal.hidden { display: none; }
+  .status-sheet { width: min(560px, 100%); max-height: 82vh; overflow-y: auto; background: linear-gradient(180deg, #132031, #0e1520); border: 1px solid #3d5578; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.65); padding: 16px; }
+  .status-sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .status-sheet-kicker { font-size: 11px; letter-spacing: 1px; color: #7b8a9c; }
+  .status-turns { font-size: 11px; color: #9db4cc; white-space: nowrap; }
+  .status-sheet-title { margin: 7px 0 0; font-size: 22px; color: #e6edf3; }
+  .status-sheet-title.weak { color: #d2a8ff; }
+  .status-sheet-title.stun { color: #79c0ff; }
+  .status-sheet-title.vuln { color: #ffa657; }
+  .status-sheet-title.rage { color: #ff7b72; }
+  .status-sheet-title.affix { color: #ffd479; }
+  .status-sheet-rule { margin-top: 10px; font-size: 14px; line-height: 1.65; color: #dbe5ef; }
+  .status-sheet-timing { margin-top: 8px; font-size: 12px; line-height: 1.65; color: #9db4cc; }
+  .status-other { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #2b3a4d; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .status-other-label { font-size: 11px; color: #7b8a9c; }
+  .status-other-btn { font-family: inherit; font-size: 11px; color: #b8d4f0; background: #142131; border: 1px solid #2b425b; border-radius: 99px; padding: 4px 8px; cursor: pointer; }
+  .status-other-btn:hover { border-color: #58a6ff; }
+  .status-close-row { margin-top: 16px; display: flex; justify-content: flex-end; }
+  @media (min-width: 760px) { #statusModal { align-items: center; } }
 
   #logPanel {
     flex: 1; min-height: 48px; overflow-y: auto;
@@ -242,6 +266,24 @@
   .partner-aim-mark { position: absolute; left: 0; bottom: 0; font-size: 9px; letter-spacing: 1px; background: #3a1b18; color: #ffb3ad; padding: 2px 6px; border-top-right-radius: 7px; }
   #toolBar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; margin: 0 0 6px; border: 1px dashed #4a3a1a; border-radius: 10px; background: #151108; flex-wrap: wrap; }
   #toolBar.hidden { display: none; }
+  #infraBar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; margin: 0 0 6px; border: 1px solid #2e4a3b; border-radius: 10px; background: #0f1a14; flex-wrap: wrap; }
+  #infraBar.hidden { display: none; }
+  #opsBar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; margin: 0 0 6px; border: 1px solid #334155; border-radius: 10px; background: #111823; flex-wrap: wrap; }
+  #opsBar.hidden { display: none; }
+  .ops-label { font-size: 11px; letter-spacing: 1px; color: #d2a8ff; white-space: nowrap; margin-right: 2px; }
+  .ops-label em { font-style: normal; font-size: 9px; letter-spacing: 0; color: #7b8a9c; margin-left: 4px; }
+  .ops-chip { font-size: 10.5px; padding: 3px 8px; border-radius: 99px; border: 1px solid #4b3a66; color: #d2a8ff; background: #1a1426; white-space: nowrap; }
+  .ops-chip.policy { color: #7ee787; border-color: #2f5d3f; background: #10201a; }
+  .infra-label { display: flex; flex-direction: column; font-size: 11px; letter-spacing: 1px; color: #7ee787; white-space: nowrap; margin-right: 2px; }
+  .infra-label em { font-style: normal; font-size: 9px; letter-spacing: 0; color: #6f8c7a; }
+  .infra-node { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 9px; border-radius: 8px; border: 1px solid #3d5c4d; background: #14231c; color: #c9e6d5; font-family: inherit; text-align: left; cursor: pointer; transition: border-color .12s, transform .12s; }
+  .infra-node:hover:not(:disabled) { border-color: #7ee787; transform: translateY(-1px); }
+  .infra-node.spent { opacity: .55; border-color: #2a3a33; cursor: default; }
+  .infra-node.spent:hover { transform: none; border-color: #2a3a33; }
+  .infra-node:disabled { cursor: default; }
+  .infra-name { font-size: 11.5px; font-weight: 700; color: #7ee787; }
+  .infra-stat { font-size: 10px; line-height: 1.3; color: #9db4cc; }
+  .infra-empty { font-size: 10.5px; color: #6f8296; }
   .tool-label { display: flex; flex-direction: column; font-size: 11px; letter-spacing: 2px; color: #ffd479; white-space: nowrap; margin-right: 2px; }
   .tool-label em { font-style: normal; font-size: 9px; letter-spacing: 0; color: #8a7f62; }
   .tool-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; max-width: 230px; text-align: left; background: #221b0d; border: 1px solid #5a4a24; color: #f0dfb7; border-radius: 8px; padding: 5px 9px; font-family: inherit; cursor: pointer; transition: border-color .12s, transform .12s; }
@@ -250,7 +292,18 @@
   .tool-desc { font-size: 10px; color: #b8aa8a; line-height: 1.35; }
   .card.partner { border-top: 2px solid #3fb950; }
   .card.partner .type { color: #56d364; }
+  .card.infra { border-top: 2px solid #d29922; }
+  .card.infra .type { color: #ffd479; }
+  .trim-card.infra { border-top: 2px solid #d29922; }
   .reward-card.partner { border-top: 2px solid #3fb950; }
+  .reward-card.infra { border-top: 2px solid #d29922; }
+  .reward-card.infra .reward-kicker { color: #ffd479; }
+  .card.person, .trim-card.person, .reward-card.person { border-top: 2px solid #79c0ff; }
+  .card.person .type, .trim-card.person .type { color: #79c0ff; }
+  .card.system, .trim-card.system, .reward-card.system { border-top: 2px solid #d2a8ff; }
+  .card.system .type, .trim-card.system .type { color: #d2a8ff; }
+  .card.policy, .trim-card.policy, .reward-card.policy { border-top: 2px solid #56d364; }
+  .card.policy .type, .trim-card.policy .type { color: #56d364; }
 
   .trim-grid {
     display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px;
@@ -601,9 +654,16 @@
     .quickstart { grid-template-columns: 1fr; }
   }
 
+  @media (min-width: 1100px) {
+    #app { padding: 16px 24px 14px; gap: 10px; }
+    #board { display: grid !important; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; align-items: start; }
+    #logPanel { max-height: 100%; }
+    .enemy-list { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+    .card { flex-basis: 156px; width: 156px; }
+  }
   @media (max-width: 720px) {
     html, body { height: auto; min-height: 100%; overflow-y: auto; overflow-x: hidden; }
-    #app { padding: 8px 8px 226px; height: auto; min-height: 100vh; gap: 8px; padding-bottom: calc(226px + env(safe-area-inset-bottom, 0px)); }
+    #app { padding: 8px 8px 226px; height: auto; min-height: 100vh; gap: 6px; padding-bottom: calc(226px + env(safe-area-inset-bottom, 0px)); }
     #topbar { gap: 6px; align-items: center; }
     .brand { font-size: 15px; letter-spacing: 0; white-space: nowrap; }
     .brand span { display: none; }
@@ -649,6 +709,20 @@
     .tool-chip { flex: 1 1 calc(50% - 5px); max-width: none; padding: 5px 7px; }
     .tool-name { font-size: 11px; }
     .tool-desc { font-size: 9.5px; }
+    #infraBar { gap: 4px; padding: 5px 6px; margin: 0; }
+    .infra-label { flex-direction: row; align-items: center; gap: 6px; width: 100%; font-size: 10px; }
+    .infra-label em { font-size: 8.5px; }
+    .infra-node { flex: 1 1 calc(50% - 4px); max-width: none; padding: 5px 7px; }
+    .infra-name { font-size: 11px; }
+    .infra-stat { font-size: 9.5px; }
+    #opsBar { gap: 4px 5px; padding: 5px 6px; margin: 0; flex-wrap: nowrap; overflow-x: auto; }
+    .ops-label { flex: 0 0 auto; font-size: 10px; }
+    .ops-label em { display: none; }
+    .ops-chip { flex: 0 0 auto; font-size: 10px; padding: 2px 7px; }
+    #envBanner:not(.open) .env-banner-desc { display: none; }
+    .env-banner-label::after { content: " · 点开"; opacity: .55; }
+    .partner-eff { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #logPanel { max-height: 74px; }
     #enemyPanel { padding: 10px 8px; }
     .enemy-list { grid-template-columns: minmax(0, 1fr); }
     .enemy-art { width: 56px; height: 56px; }
@@ -660,7 +734,8 @@
     .intent { font-size: 12px; margin-top: 6px; }
     .intent-tgt { font-size: 11px; }
     .status-chip { font-size: 10px; padding: 1px 6px; }
-    #logPanel { max-height: 110px; font-size: 11.5px; padding: 6px 9px; }
+    .status-chip.clickable { padding: 3px 8px; min-height: 26px; }
+    #logPanel { max-height: 74px; font-size: 11.5px; padding: 6px 9px; }
     #bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px; grid-template-rows: auto auto; align-items: stretch; gap: 5px 4px; padding: 6px 8px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(10,15,22,.94), #0a0f16 30%); border-top: 1px solid #1f2e40; backdrop-filter: blur(4px); }
     #hand { grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; padding: 8px 4px 4px; gap: 7px; }
     .hand-scroll { display: flex; align-items: center; justify-content: center; width: 26px; padding: 0; border: 1px solid #2a3b4e; border-radius: 8px; background: rgba(18,28,40,.9); color: #79c0ff; font-family: inherit; font-size: 24px; line-height: 1; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
@@ -740,9 +815,11 @@
   </header>
 
   <section id="hud"></section>
-  <section id="envBanner" class="hidden" aria-label="本局值班环境"></section>
+  <section id="envBanner" class="hidden" aria-label="本局值班环境" onclick="this.classList.toggle('open')"></section>
   <section id="partnerBar" class="hidden"></section>
   <section id="toolBar" class="hidden"></section>
+  <section id="infraBar" class="hidden" aria-label="机房区"></section>
+  <section id="opsBar" class="hidden" aria-label="协同台"></section>
 
   <main id="board" style="flex:1; display:flex; flex-direction:column; gap:10px; min-height:0;">
     <section id="enemyPanel"></section>
@@ -757,6 +834,7 @@
   </section>
 
   <div id="overlay" class="hidden"></div>
+  <div id="statusModal" class="hidden" onclick="closeStatusDetail()"></div>
   <div id="flash"></div>
   <div id="fxLayer"></div>
 </div>
@@ -785,7 +863,7 @@ function escapeHtml(s) {
   });
 }
 function typeLabel(t) {
-  return t === 'attack' ? '攻击' : t === 'defense' ? '防御' : t === 'partner' ? '伙伴' : '技能';
+  return t === 'attack' ? '攻击' : t === 'defense' ? '防御' : t === 'partner' ? '伙伴' : t === 'infra' ? '基建' : t === 'person' ? '值守人员' : t === 'system' ? '安全系统' : t === 'policy' ? '管控制度' : '技能';
 }
 
 /* ---------- 存档键 ---------- */
@@ -794,6 +872,11 @@ const SOUND_KEY = 'night-shift-sound';
 const BEST_KEY = 'night-shift-best';
 const ALERT_MAX = 10;
 const ALERT_STORM_DMG = 6;
+const NORMAL_HP_MULT = 1.25;
+const NORMAL_DMG_MULT = 1.15;
+const ELITE_HP_MULT = 1.5;
+const ELITE_DMG_MULT = 1.25;
+const ELITE_AFFIX_COUNT = 2;
 
 /* ---------- 音效（Web Audio 合成，无外部文件） ---------- */
 /* ---------- BGM：4 套 WebAudio 循环 ---------- */
@@ -948,7 +1031,7 @@ function toggleSound() {
 const RELICS = {
   siem:     { id: 'siem',     name: 'SIEM',       desc: '每回合开始多抽 1 张牌。' },
   edr:      { id: 'edr',      name: 'EDR',        desc: '每回合开始获得 3 点护盾。' },
-  bastion:  { id: 'bastion',  name: '堡垒机',     desc: '最大算力 +1。' },
+  bastion:  { id: 'bastion',  name: '堡垒机',     desc: '每回合基础算力 +1。' },
   training: { id: 'training', name: '年度安全培训', desc: '每回合开始恢复 2 点完整性。不考扣绩效。' },
   honeypot: { id: 'honeypot', name: '蜜罐集群',   desc: '敌人每次攻击后受到 3 点反制伤害。' },
   vault:       { id: 'vault',       name: '密钥保险库',   desc: '获得时最大完整性 +20。公司唯一的保险柜。' },
@@ -996,6 +1079,8 @@ const COMPANIONS = {
   edr:      { id: 'edr',      name: 'EDR 探针',      desc: '敌人每次攻击后受到 4 点反制伤害。生命随层数成长。', effect: 'counter', value: 4, color: '#f85149', hp: 20 },
   honeynet: { id: 'honeynet', name: '蜜罐网络',      desc: '每回合开始对威胁造成 2 点压制并获得 2 点护盾。前排单位，生命随层数成长。', effect: 'both', value: 2, color: '#d29922', hp: 24 },
   soc:      { id: 'soc',      name: 'SOC 监控台',    desc: '每回合开始恢复 2 点完整性，并降低 1 点告警。', effect: 'heal', value: 2, color: '#d2a8ff' },
+  soc_analyst: { id: 'soc_analyst', name: 'SOC 值班员', desc: '每回合开始获得 2 点护盾。', effect: 'block', value: 2, color: '#d2a8ff' },
+  responder: { id: 'responder', name: '应急响应员', desc: '每回合开始对威胁造成 2 点压制。', effect: 'damage', value: 2, color: '#f0883e' },
   bastion:  { id: 'bastion',  name: '堡垒机',        desc: '每回合额外获得 1 点算力。', effect: 'energy', value: 1, color: '#79c0ff' },
   zt:       { id: 'zt',       name: '零信任网关',    desc: '敌人每次攻击伤害 -2。前排单位，生命随层数成长。', effect: 'reduce', value: 2, color: '#56d364', hp: 30 }
 };
@@ -1009,6 +1094,21 @@ const CARDS = {
   stopbl:{ id: 'stopbl',name: '先止血',     type: 'skill',   cost: 1, desc: '恢复 11 点完整性。', play: function () { heal(11); } },
   honey: { id: 'honey', name: '蜜罐部署',   type: 'defense', cost: 1, desc: '获得 5 点护盾，并造成 4 点压制。', play: function () { gainBlock(5); dealDamage(4); } },
 
+  /* —— 基础设施：部署后提供每回合算力 —— */
+  node_local:     { id: 'node_local',     name: '本地机房',     type: 'infra', cost: 0, output: 1, desc: '每回合最多部署 1 张。部署到机房区后，每回合可占用一次，获得 1 点算力。' },
+  node_cloud:     { id: 'node_cloud',     name: '云弹性节点',   type: 'infra', cost: 0, output: 2, alertOnTap: 1, desc: '每回合最多部署 1 张。部署到机房区后，每回合可占用一次，获得 2 点算力并增加 1 点告警。' },
+  node_outsource: { id: 'node_outsource', name: '外包值守节点', type: 'infra', cost: 0, output: 1, drawOnDeploy: 1, desc: '每回合最多部署 1 张。部署时抽 1 张牌；之后每回合可占用一次，获得 1 点算力。' },
+
+  /* —— 值班协同：值守人员 / 安全系统 / 管控制度 —— */
+  staff_soc: { id: 'staff_soc', name: 'SOC 值班员', type: 'person', cost: 1, desc: '上线值守人员：若你已有安全系统，抽 1 张牌；此后每回合开始获得 2 点护盾。', play: function () { if (state.systems && state.systems.length) { drawCards(1); log('协同：SOC 值班员调用安全系统，抽 1 张牌。'); } summonCompanion('soc_analyst'); } },
+  staff_ir: { id: 'staff_ir', name: '应急响应员', type: 'person', cost: 1, desc: '上线值守人员：若你已有管控制度，获得 4 点护盾；此后每回合开始造成 2 点压制。', play: function () { if (state.policies && state.policies.length) { gainBlock(4); log('协同：应急响应员按管控制度执行，获得 4 点护盾。'); } summonCompanion('responder'); } },
+  sys_siem: { id: 'sys_siem', name: 'SIEM 关联平台', type: 'system', cost: 2, desc: '上线：进入系统区。你每上线一张管控制度或值守人员，若本回合尚未触发，抽 1 张牌。', play: function () { state.systems.push('sys_siem'); log('上线安全系统「SIEM 关联平台」。'); } },
+  sys_edr: { id: 'sys_edr', name: 'EDR 控制台', type: 'system', cost: 1, desc: '上线：进入系统区。你每上线一名值守人员，获得 3 点护盾。', play: function () { state.systems.push('sys_edr'); log('上线安全系统「EDR 控制台」。'); } },
+  sys_backup: { id: 'sys_backup', name: '备份校验系统', type: 'system', cost: 1, desc: '上线：进入系统区。每回合开始时，若你已有管控制度，获得 4 点护盾并抽 1 张牌。', play: function () { state.systems.push('sys_backup'); log('上线安全系统「备份校验系统」。'); } },
+  pol_monitor: { id: 'pol_monitor', name: '持续监测制度', type: 'policy', cost: 1, desc: '上线：进入制度区。每回合首次部署基础设施时，抽 1 张牌。', play: function () { state.policies.push('pol_monitor'); log('上线管控制度「持续监测制度」。'); } },
+  pol_leastpriv: { id: 'pol_leastpriv', name: '最小权限制度', type: 'policy', cost: 1, desc: '上线：进入制度区。每回合你的第一张牌费用 -1。', play: function () { state.policies.push('pol_leastpriv'); log('上线管控制度「最小权限制度」。'); } },
+  pol_zerotrust: { id: 'pol_zerotrust', name: '零信任访问制度', type: 'policy', cost: 2, desc: '上线：进入制度区；获得 4 点护盾。每回合开始获得 2 点护盾；若你已有安全系统，改为 4 点并抽 1 张牌。', play: function () { state.policies.push('pol_zerotrust'); log('上线管控制度「零信任访问制度」。'); gainBlock(4); } },
+
   /* —— 奖励池（旧） —— */
   sast:        { id: 'sast',        name: '代码扫描 SAST', type: 'attack',  cost: 1, desc: '造成 6 点压制，抽 1 张牌。', play: function () { dealDamage(6); drawCards(1); } },
   pentest:     { id: 'pentest',     name: '渗透测试',      type: 'attack',  cost: 2, desc: '造成 15 点压制。', play: function () { dealDamage(15); } },
@@ -1019,7 +1119,7 @@ const CARDS = {
   sandbox:     { id: 'sandbox',     name: '沙箱隔离',      type: 'defense', cost: 1, desc: '获得 2 点护盾，使其虚弱 2 回合，抽 1 张牌。', play: function () { gainBlock(2); applyWeak(2); drawCards(1); } },
   ir:          { id: 'ir',          name: '半夜救火',      type: 'skill',   cost: 2, desc: '恢复 18 点完整性。', play: function () { heal(18); } },
   waf:         { id: 'waf',         name: 'WAF 规则',      type: 'defense', cost: 1, desc: '获得 9 点护盾。', play: function () { gainBlock(9); } },
-  zeroday:     { id: 'zeroday',     name: '0day 应急',     type: 'skill',   cost: 1, desc: '使威胁跳过下回合，抽 1 张牌。', play: function () { applyStun(1); drawCards(1); } },
+  zeroday:     { id: 'zeroday',     name: '0day 应急',     type: 'skill',   cost: 1, desc: '使目标的下一次攻击伤害归零（隔离，不叠加），抽 1 张牌。', play: function () { applyStun(1); drawCards(1); } },
   siemcard:    { id: 'siemcard',    name: 'SIEM 关联分析', type: 'skill',   cost: 0, desc: '抽 2 张牌。', play: function () { drawCards(2); } },
   keyrotate:   { id: 'keyrotate',   name: '密钥轮换',      type: 'skill',   cost: 1, desc: '恢复 5 点完整性，获得 5 点护盾。', play: function () { heal(5); gainBlock(5); } },
   ratelimit:   { id: 'ratelimit',   name: '限流',          type: 'defense', cost: 1, desc: '获得 6 点护盾，使威胁虚弱 1 回合。', play: function () { gainBlock(6); applyWeak(1); } },
@@ -1105,8 +1205,8 @@ const CARDS = {
   banip:      { id: 'banip',      name: '封禁 IP',   type: 'attack',  cost: 1, desc: '造成 5 点压制，使目标虚弱 1 回合。', play: function () { dealDamage(5); applyWeak(1); } },
   physcut:    { id: 'physcut',    name: '物理断网',   type: 'defense', cost: 1, desc: '获得 6 点护盾，使目标虚弱 1 回合。', play: function () { gainBlock(6); applyWeak(1); } },
   socialdb:   { id: 'socialdb',   name: '社工库',     type: 'skill',   cost: 1, desc: '使目标虚弱 2 回合、易伤 2 回合。', play: function () { applyWeak(2); applyVuln(2); } },
-  emgiso:     { id: 'emgiso',     name: '应急隔离',   type: 'skill',   cost: 1, desc: '隔离目标 1 回合；若目标已虚弱，造成 6 点压制并抽 1 张牌。', play: function () { const w = state.enemy && state.enemy.weak > 0; applyStun(1); if (w) { dealDamage(6); drawCards(1); } } },
-  cutoffhour: { id: 'cutoffhour', name: '断网一小时', type: 'skill',   cost: 2, desc: '所有敌人虚弱 2 回合；对原本已虚弱的目标造成 8 点压制并隔离 1 回合。', play: function () { if (!Array.isArray(state.enemies)) return; state.enemies.slice().forEach(function (en) { if (!en || en.hp <= 0) return; const wasWeak = en.weak > 0; applyWeak(2, en); if (wasWeak) { applyStun(1, en); dealDamage(8, en); } }); } },
+  emgiso:     { id: 'emgiso',     name: '应急隔离',   type: 'skill',   cost: 1, desc: '隔离目标（下一次攻击伤害归零，不叠加）；若目标已虚弱，造成 6 点压制并抽 1 张牌。', play: function () { const w = state.enemy && state.enemy.weak > 0; applyStun(1); if (w) { dealDamage(6); drawCards(1); } } },
+  cutoffhour: { id: 'cutoffhour', name: '断网一小时', type: 'skill',   cost: 2, desc: '所有敌人虚弱 2 回合；对原本已虚弱的目标造成 8 点压制并施加隔离（下一次攻击伤害归零）。', play: function () { if (!Array.isArray(state.enemies)) return; state.enemies.slice().forEach(function (en) { if (!en || en.hp <= 0) return; const wasWeak = en.weak > 0; applyWeak(2, en); if (wasWeak) { applyStun(1, en); dealDamage(8, en); } }); } },
 
   /* —— 中立通用（neutral） —— */
   bathroom:  { id: 'bathroom',  name: '带薪如厕', type: 'skill', cost: 0, desc: '抽 1 张牌，恢复 2 点完整性。', play: function () { drawCards(1); heal(2); } },
@@ -1116,6 +1216,8 @@ const CARDS = {
 };
 
 const REWARD_IDS = [
+  'staff_soc', 'staff_ir', 'sys_siem', 'sys_edr', 'sys_backup', 'pol_monitor', 'pol_leastpriv', 'pol_zerotrust',
+  'node_local', 'node_cloud', 'node_outsource',
   'sast', 'pentest', 'threatmodel', 'defensein', 'leastpriv', 'mfa',
   'sandbox', 'ir', 'waf', 'zeroday', 'siemcard', 'keyrotate',
   'ratelimit', 'honeynet', 'supplychain', 'redteam', 'trap',
@@ -1141,6 +1243,7 @@ const RARITY_INFO = {
   legend: { name: '传说', weight: 3,  eliteWeight: 6,  shopWeight: 5,  price: 65, cls: 'r-legend' }
 };
 const ARCH_INFO = {
+  infra:   { name: '基础设施' },
   fort:    { name: '纵深防御' },
   buy:     { name: '安全采购' },
   vuln:    { name: '漏洞管理' },
@@ -1149,8 +1252,8 @@ const ARCH_INFO = {
   neutral: { name: '中立通用' },
   classic: { name: '经典牌' }
 };
-const COMMON_CARD_IDS = ['ban', 'patch', 'audit', 'stopbl', 'honey', 'sast', 'threatmodel', 'leastpriv', 'mfa', 'sandbox', 'ir', 'waf', 'keyrotate', 'ratelimit', 'supplychain', 'trap', 'autopatch', 'vuln', 'nmap', 'honeytoken', 'dlp', 'epp', 'patchmgr', 'sitaware'];
-const RARE_CARD_IDS = ['redteam', 'threatintel', 'ddosclean', 'backup', 'p_firewall', 'p_ids', 'p_wafcloud', 'p_edr', 'p_honeynet', 'p_soc', 'p_bastion', 'p_zt', 'hunt', 'datarestore', 'fullscan', 'denoise', 'triage', 'alertgrade'];
+const COMMON_CARD_IDS = ['ban', 'patch', 'audit', 'stopbl', 'honey', 'node_local', 'staff_soc', 'staff_ir', 'sys_edr', 'sys_backup', 'pol_monitor', 'sast', 'threatmodel', 'leastpriv', 'mfa', 'sandbox', 'ir', 'waf', 'keyrotate', 'ratelimit', 'supplychain', 'trap', 'autopatch', 'vuln', 'nmap', 'honeytoken', 'dlp', 'epp', 'patchmgr', 'sitaware'];
+const RARE_CARD_IDS = ['node_cloud', 'node_outsource', 'sys_siem', 'pol_leastpriv', 'pol_zerotrust', 'redteam', 'threatintel', 'ddosclean', 'backup', 'p_firewall', 'p_ids', 'p_wafcloud', 'p_edr', 'p_honeynet', 'p_soc', 'p_bastion', 'p_zt', 'hunt', 'datarestore', 'fullscan', 'denoise', 'triage', 'alertgrade'];
 const EPIC_CARD_IDS = ['pentest', 'defensein', 'zeroday', 'honeynet', 'zerotrust', 'redtime', 'wipe', 'allalert', 'surge'];
 const LEGEND_CARD_IDS = ['siemcard', 'netlock', 'stormeye'];
 const NEW_COMMON_IDS = ['baseline', 'minperim', 'renewal', 'onsitepro', 'acceptance', 'vulnscan', 'pocverify', 'overload', 'overclock', 'banip', 'physcut', 'bathroom', 'weekly'];
@@ -1158,6 +1261,7 @@ const NEW_RARE_IDS = ['waflog', 'tracecounter', 'vendorsummit', 'multivendor', '
 const NEW_EPIC_IDS = ['dengbao', 'denydefault', 'shifts', 'weaponize', 'redreport', 'superclock', 'cutoffhour'];
 const NEW_LEGEND_IDS = ['alloutsource', 'allnighter'];
 const ARCH_TAGS = {
+  infra: ['node_local', 'node_cloud', 'node_outsource'],
   fort: ['baseline', 'minperim', 'waflog', 'tracecounter', 'dengbao', 'denydefault'],
   buy: ['renewal', 'onsitepro', 'acceptance', 'vendorsummit', 'multivendor', 'shifts', 'alloutsource'],
   vuln: ['vulnscan', 'pocverify', 'exploitchain', 'patchverify', 'weaponize', 'redreport'],
@@ -1165,6 +1269,9 @@ const ARCH_TAGS = {
   ctrl: ['banip', 'physcut', 'socialdb', 'emgiso', 'cutoffhour'],
   neutral: ['bathroom', 'weekly', 'teambuild', 'slacking']
 };
+const STARTING_INFRA = ['node_local', 'node_local'];
+const INFRA_LIMIT_PER_TURN = 1;
+const TURN_DRAW = 4;
 COMMON_CARD_IDS.forEach(function (id) { if (CARDS[id]) CARDS[id].rarity = 'common'; });
 RARE_CARD_IDS.forEach(function (id) { if (CARDS[id]) CARDS[id].rarity = 'rare'; });
 EPIC_CARD_IDS.forEach(function (id) { if (CARDS[id]) CARDS[id].rarity = 'epic'; });
@@ -1206,7 +1313,10 @@ const CARD_FLAVOR = {
   fullscan: '扫了一整天，顺手清掉不少摸鱼软件。',
   wipe: '出问题的盘，砸了最安心。',
   baseline: '按基线加固。',
-  minperim: '只保留必要的对外服务和端口，把攻击面缩到最小。'
+  minperim: '只保留必要的对外服务和端口，把攻击面缩到最小。',
+  node_local: '最稳的算力，永远是自己的机柜。',
+  node_cloud: '临时开机器，账单和告警一起到。',
+  node_outsource: '人到了，机器也到了。'
 };
 Object.keys(CARD_FLAVOR).forEach(function (id) { if (CARDS[id]) CARDS[id].flavor = CARD_FLAVOR[id]; });
 
@@ -1228,7 +1338,7 @@ const UPGRADES = {
   sandbox:     { desc: '获得 3 点护盾，使其虚弱 2 回合，抽 1 张牌。', play: function () { gainBlock(3); applyWeak(2); drawCards(1); } },
   ir:          { desc: '恢复 24 点完整性。', play: function () { heal(24); } },
   waf:         { desc: '获得 13 点护盾。', play: function () { gainBlock(13); } },
-  zeroday:     { desc: '使威胁跳过下回合，抽 1 张牌，获得 2 点护盾。', play: function () { applyStun(1); drawCards(1); gainBlock(2); } },
+  zeroday:     { desc: '使目标的下一次攻击伤害归零（隔离，不叠加），抽 1 张牌，获得 2 点护盾。', play: function () { applyStun(1); drawCards(1); gainBlock(2); } },
   siemcard:    { desc: '抽 3 张牌。', play: function () { drawCards(3); } },
   keyrotate:   { desc: '恢复 6 点完整性，获得 6 点护盾。', play: function () { heal(6); gainBlock(6); } },
   ratelimit:   { desc: '获得 8 点护盾，使威胁虚弱 2 回合。', play: function () { gainBlock(8); applyWeak(2); } },
@@ -1310,8 +1420,8 @@ const UPGRADES = {
   banip:      { desc: '造成 7 点压制，使目标虚弱 1 回合。', play: function () { dealDamage(7); applyWeak(1); } },
   physcut:    { desc: '获得 8 点护盾，使目标虚弱 1 回合。', play: function () { gainBlock(8); applyWeak(1); } },
   socialdb:   { desc: '使目标虚弱 3 回合、易伤 3 回合。', play: function () { applyWeak(3); applyVuln(3); } },
-  emgiso:     { desc: '隔离目标 1 回合；若目标已虚弱，造成 8 点压制并抽 1 张牌。', play: function () { const w = state.enemy && state.enemy.weak > 0; applyStun(1); if (w) { dealDamage(8); drawCards(1); } } },
-  cutoffhour: { desc: '所有敌人虚弱 2 回合；对原本已虚弱的目标造成 10 点压制并隔离 1 回合。', play: function () { if (!Array.isArray(state.enemies)) return; state.enemies.slice().forEach(function (en) { if (!en || en.hp <= 0) return; const wasWeak = en.weak > 0; applyWeak(2, en); if (wasWeak) { applyStun(1, en); dealDamage(10, en); } }); } },
+  emgiso:     { desc: '隔离目标（下一次攻击伤害归零，不叠加）；若目标已虚弱，造成 8 点压制并抽 1 张牌。', play: function () { const w = state.enemy && state.enemy.weak > 0; applyStun(1); if (w) { dealDamage(8); drawCards(1); } } },
+  cutoffhour: { desc: '所有敌人虚弱 2 回合；对原本已虚弱的目标造成 10 点压制并施加隔离（下一次攻击伤害归零）。', play: function () { if (!Array.isArray(state.enemies)) return; state.enemies.slice().forEach(function (en) { if (!en || en.hp <= 0) return; const wasWeak = en.weak > 0; applyWeak(2, en); if (wasWeak) { applyStun(1, en); dealDamage(10, en); } }); } },
 
   /* —— 新卡：中立通用 —— */
   bathroom:  { desc: '抽 1 张牌，恢复 4 点完整性。', play: function () { drawCards(1); heal(4); } },
@@ -1492,6 +1602,17 @@ const ENEMIES = [
   }
 ];
 
+/* 攻击链：同链敌人互相抬高伤害（每个存活同伴 +2） */
+(function assignEnemyChains() {
+  const chains = {
+    '勒索软件': '黑产链', '挖矿木马': '黑产链',
+    '供应链投毒': '供应链链', '固件投毒': '供应链链',
+    'APT 长期潜伏': 'APT 攻击链', '0day 爆发': 'APT 攻击链',
+    '僵尸网络': 'DDoS 攻击链', 'DDoS 洪泛': 'DDoS 攻击链'
+  };
+  ENEMIES.forEach(function (e) { if (chains[e.name]) e.chain = chains[e.name]; });
+})();
+
 /* ---------- 精英词缀 ---------- */
 const AFFIXES = [
   { id: 'tank',   name: '硬化',  desc: '生命值 +35%',          hpMult: 1.35 },
@@ -1508,7 +1629,7 @@ const BOSSES = [
     moves: [
       { dmg: 9, text: '加密第一批文件，留下勒索信' },
       { dmg: 11, text: '删除卷影副本，断了你的后路' },
-      { dmg: 0, text: '发布会倒计时，全公司停摆', debuff: 1 },
+      { dmg: 0, text: '拉闸断电：拆掉机房节点，打乱值班节奏', debuff: 1, destroyInfra: 1 },
       { dmg: 14, text: '开始加密备份服务器' }
     ],
     rageMoves: [
@@ -1757,7 +1878,7 @@ const ROLES = {
   ir: {
     id: 'ir', name: '应急响应工程师', tag: 'IR ENGINEER', color: '#58a6ff',
     desc: '前线救火。血厚、能控场，擅长把事故按在隔离区里。',
-    hp: 115, energy: 3, relics: [],
+    hp: 115, energy: 1, relics: [],
     passive: '值守本能', passiveDesc: '每回合开始时额外获得 2 点护盾。',
     mainArch: 'ctrl', subArch: 'fort',
     cards: ['ban', 'ban', 'patch', 'patch', 'audit', 'stopbl', 'stopbl', 'baseline', 'physcut', 'emgiso']
@@ -1765,7 +1886,7 @@ const ROLES = {
   red: {
     id: 'red', name: '渗透测试工程师', tag: 'PENTESTER', color: '#f0883e',
     desc: '以攻代守。开局自动挂易伤，靠漏洞和算力爆发打穿对面。',
-    hp: 88, energy: 3, relics: ['energydrink'],
+    hp: 88, energy: 1, relics: ['energydrink'],
     passive: '漏洞嗅觉', passiveDesc: '每场战斗的第一回合，自动使当前目标易伤 2 回合。',
     mainArch: 'vuln', subArch: 'energy',
     cards: ['ban', 'ban', 'patch', 'patch', 'audit', 'stopbl', 'vulnscan', 'vulnscan', 'pocverify', 'overclock']
@@ -1773,7 +1894,7 @@ const ROLES = {
   arch: {
     id: 'arch', name: '安全架构师', tag: 'ARCHITECT', color: '#3fb950',
     desc: '体系作战。自带 SIEM，伙伴牌费用 -1，靠设备与外包团队滚优势。',
-    hp: 100, energy: 3, relics: ['siem'],
+    hp: 100, energy: 1, relics: ['siem'],
     passive: '体系设计', passiveDesc: '你的伙伴牌费用 -1。',
     mainArch: 'buy', subArch: 'fort',
     cards: ['ban', 'ban', 'patch', 'patch', 'audit', 'stopbl', 'honey', 'p_firewall', 'p_wafcloud', 'acceptance']
@@ -2000,7 +2121,10 @@ function startHeroArt() {
 }
 
 function partnerIcon(id) {
-  const t = COMPANIONS[id];
+  const originalId = id;
+  if (id === 'soc_analyst') id = 'soc';
+  if (id === 'responder') id = 'edr';
+  const t = COMPANIONS[originalId];
   const c = (t && t.color) || '#3fb950';
   const shapes = {
     firewall: '<path d="M3 14 h18 v7 h-18 z" fill="none" stroke="' + c + '" stroke-width="1.6"/>' +
@@ -2065,6 +2189,8 @@ const META_KEY = 'night-shift-meta-v1';
 const CARD_UNLOCK_COST = 40;
 const RELIC_UNLOCK_COST = 90;
 const DEFAULT_UNLOCKED_CARDS = [
+  'node_local', 'node_cloud', 'node_outsource',
+  'staff_soc', 'staff_ir', 'sys_siem', 'sys_edr', 'sys_backup', 'pol_monitor', 'pol_leastpriv', 'pol_zerotrust',
   'ban', 'patch', 'audit', 'stopbl', 'honey',
   'sast', 'pentest', 'threatmodel', 'defensein', 'leastpriv', 'mfa',
   'sandbox', 'ir', 'waf', 'zeroday', 'siemcard', 'keyrotate', 'ratelimit',
@@ -2084,7 +2210,7 @@ const META_UPGRADES = [
   { id: 'hp', name: '续命咖啡', desc: '夜班靠它续命，一口下去还能再扛五分钟。最大完整性 +5 / 级。', max: 4, costs: [40, 80, 120, 160] },
   { id: 'startblock', name: '先拔网线', desc: '物理隔离，最为致命。出事第一招：拔网线。每场战斗第一回合额外获得 2 点护盾 / 级。', max: 3, costs: [50, 100, 150] },
   { id: 'draw', name: '茶水间情报网', desc: '消息在茶水间传得比告警还快。每场战斗第一回合多抽 1 张牌。', max: 1, costs: [150] },
-  { id: 'energy', name: '加根内存条', desc: '运维祖传解法：重启、重装、加内存。最大算力 +1。', max: 1, costs: [250] }
+  { id: 'energy', name: '加根内存条', desc: '运维祖传解法：重启、重装、加内存。每回合基础算力 +1。', max: 1, costs: [250] }
 ];
 
 /* ---------- 大老板（局内预算的甲方） ---------- */
@@ -2293,6 +2419,13 @@ function saveGame() {
       drawPile: state.drawPile.map(serCard),
       hand: state.hand.map(serCard),
       discard: state.discard.map(serCard),
+      nodes: (state.nodes || []).map(function (n) { return { id: n.id, up: n.upgraded ? 1 : 0, spent: !!n.spent }; }),
+      infraDeployedThisTurn: state.infraDeployedThisTurn || 0,
+      systems: Array.isArray(state.systems) ? state.systems.slice() : [],
+      policies: Array.isArray(state.policies) ? state.policies.slice() : [],
+      siemUsedThisTurn: !!state.siemUsedThisTurn,
+      monitorUsedThisTurn: !!state.monitorUsedThisTurn,
+      leastPrivUsedThisTurn: !!state.leastPrivUsedThisTurn,
       enemy: state.enemy,
       enemies: state.enemies || [],
       targetIdx: state.targetIdx || 0,
@@ -2374,6 +2507,19 @@ function loadGame() {
       drawPile: (Array.isArray(d.drawPile) ? d.drawPile : []).map(deserCard),
       hand: (Array.isArray(d.hand) ? d.hand : []).map(deserCard),
       discard: (Array.isArray(d.discard) ? d.discard : []).map(deserCard),
+      nodes: (Array.isArray(d.nodes) ? d.nodes : []).filter(function (x) {
+        return x && CARDS[x.id] && CARDS[x.id].type === 'infra';
+      }).map(function (x) {
+        const node = deserCard(x);
+        node.spent = !!x.spent;
+        return node;
+      }),
+      infraDeployedThisTurn: typeof d.infraDeployedThisTurn === 'number' ? d.infraDeployedThisTurn : 0,
+      systems: (Array.isArray(d.systems) ? d.systems : []).filter(function (id) { return CARDS[id] && CARDS[id].type === 'system'; }),
+      policies: (Array.isArray(d.policies) ? d.policies : []).filter(function (id) { return CARDS[id] && CARDS[id].type === 'policy'; }),
+      siemUsedThisTurn: !!d.siemUsedThisTurn,
+      monitorUsedThisTurn: !!d.monitorUsedThisTurn,
+      leastPrivUsedThisTurn: !!d.leastPrivUsedThisTurn,
       enemy: enemyList[targetIdx] || null,
       enemies: enemyList,
       targetIdx: targetIdx,
@@ -2625,12 +2771,17 @@ function hasRelic(id) {
 }
 function enemyWillAttack() {
   if (!state || !state.enemy) return false;
-  if (state.enemy.stun > 0) return false;
   const mv = state.enemy.moves[state.enemy.moveIdx % state.enemy.moves.length];
   return !!(mv && mv.dmg > 0);
 }
 function alertBonus() {
   return Math.floor((state.alert || 0) / 3);
+}
+function enemyChainBonus(e) {
+  if (!e || !e.chain || !state || !Array.isArray(state.enemies)) return 0;
+  let n = 0;
+  state.enemies.forEach(function (other) { if (other && other !== e && other.hp > 0 && other.chain === e.chain) n++; });
+  return n * 2;
 }
 function addAlert(n, silent) {
   if (!state || !state.enemy) return;
@@ -2749,8 +2900,14 @@ function applyWeak(n, targetEnemy) {
 function applyStun(n, targetEnemy) {
   const e = targetEnemy || state.enemy;
   if (!e) return;
-  e.stun += n;
-  log('「' + e.name + '」被隔离，将跳过下回合行动。');
+  if (e.stun > 0) {
+    e.stun = 1;
+    log('「' + e.name + '」已经处于隔离，效果不能叠加。');
+    sound('debuff');
+    return;
+  }
+  e.stun = 1;
+  log('「' + e.name + '」被隔离：下一次攻击伤害归零（不叠加）。');
   sound('debuff');
   fx('debuff', '隔离', { enemyName: e.name });
 }
@@ -2830,7 +2987,7 @@ function enemyTargetedPartnerCounts() {
   const counts = {};
   if (!state || !Array.isArray(state.enemies)) return counts;
   state.enemies.forEach(function (e) {
-    if (!e || e.hp <= 0 || e.stun > 0) return;
+    if (!e || e.hp <= 0) return;
     const mv = e.moves[e.moveIdx % e.moves.length];
     const info = enemyTargetInfo(mv);
     if (!info) return;
@@ -2893,6 +3050,7 @@ function copyCard(c) {
     id: c.id, name: c.name, type: c.type, cost: c.cost, desc: c.desc,
     companion: c.companion, exhaust: !!c.exhaust, upgraded: !!c.upgraded,
     rarity: c.rarity, arch: c.arch, flavor: c.flavor || '',
+    output: c.output || 0, alertOnTap: c.alertOnTap || 0, drawOnDeploy: c.drawOnDeploy || 0,
     play: c.play, uid: nextUid()
   };
 }
@@ -2910,9 +3068,103 @@ function cardFromId(id, upgraded) {
     upgraded: !!up,
     rarity: base.rarity, arch: base.arch,
     flavor: (up && up.flavor) ? up.flavor : (base.flavor || ''),
+    output: (up && up.output !== undefined) ? up.output : (base.output || 0),
+    alertOnTap: (up && up.alertOnTap !== undefined) ? up.alertOnTap : (base.alertOnTap || 0),
+    drawOnDeploy: (up && up.drawOnDeploy !== undefined) ? up.drawOnDeploy : (base.drawOnDeploy || 0),
     play: up && up.play ? up.play : base.play,
     uid: nextUid()
   };
+}
+
+/* ---------- 基础设施：机房节点与算力 ---------- */
+function isInfraCard(c) { return !!(c && c.type === 'infra'); }
+function infraOutput(c) { return isInfraCard(c) ? Math.max(0, c.output || 0) : 0; }
+function readyInfraOutput() {
+  if (!state || !Array.isArray(state.nodes)) return 0;
+  let total = 0;
+  state.nodes.forEach(function (n) { if (n && !n.spent) total += infraOutput(n); });
+  return total;
+}
+function maxSpendableEnergy() { return state ? (state.energy || 0) + readyInfraOutput() : 0; }
+function canAffordCard(cost) { return cost <= maxSpendableEnergy(); }
+function tapInfra(index) {
+  if (!state || state.phase !== 'player') return;
+  const n = state.nodes && state.nodes[index];
+  if (!n || n.spent) return;
+  n.spent = true;
+  const out = infraOutput(n);
+  state.energy = (state.energy || 0) + out;
+  if (n.alertOnTap) addAlert(n.alertOnTap);
+  log('占用「' + n.name + '」：+' + out + ' 算力' + (n.alertOnTap ? '，告警 +' + n.alertOnTap : '') + '。');
+  sound('click');
+  render();
+}
+function tapInfraForEnergy(need) {
+  if (!state || !Array.isArray(state.nodes) || !need || need <= 0) return 0;
+  const candidates = state.nodes.map(function (n, i) { return { n: n, i: i }; }).filter(function (x) {
+    return x.n && !x.n.spent && infraOutput(x.n) > 0;
+  });
+  candidates.sort(function (a, b) {
+    const ar = a.n.alertOnTap || 0, br = b.n.alertOnTap || 0;
+    if (ar !== br) return ar - br;
+    return infraOutput(a.n) - infraOutput(b.n);
+  });
+  let got = 0;
+  for (let i = 0; i < candidates.length && got < need; i++) {
+    const n = candidates[i].n;
+    n.spent = true;
+    const out = infraOutput(n);
+    state.energy += out;
+    got += out;
+    if (n.alertOnTap) addAlert(n.alertOnTap);
+    if (!state || state.phase !== 'player') break;
+  }
+  return got;
+}
+function deployInfra(index) {
+  if (!state || state.phase !== 'player') return false;
+  const card = state.hand[index];
+  if (!isInfraCard(card)) return false;
+  if ((state.infraDeployedThisTurn || 0) >= INFRA_LIMIT_PER_TURN) {
+    log('本回合已经部署过一张基础设施了。');
+    return false;
+  }
+  state.hand.splice(index, 1);
+  card.spent = false;
+  if (!Array.isArray(state.nodes)) state.nodes = [];
+  state.nodes.push(card);
+  state.infraDeployedThisTurn = (state.infraDeployedThisTurn || 0) + 1;
+  log('部署了基础设施「' + card.name + '」。');
+  sound('click');
+  if (card.drawOnDeploy) drawCards(card.drawOnDeploy);
+  if (state.policies.indexOf('pol_monitor') !== -1 && !state.monitorUsedThisTurn) {
+    state.monitorUsedThisTurn = true;
+    drawCards(1);
+    log('协同：持续监测制度发现机房变更，抽 1 张牌。');
+  }
+  render();
+  return true;
+}
+function destroyInfrastructure(count) {
+  if (!state || !Array.isArray(state.nodes) || state.nodes.length === 0) return 0;
+  let destroyed = 0;
+  for (let i = 0; i < count && state.nodes.length > 0; i++) {
+    const idx = rand(state.nodes.length);
+    const node = state.nodes.splice(idx, 1)[0];
+    destroyed++;
+    log('「' + node.name + '」被强制下线，本场战斗无法再用。');
+    fx('debuff', '强制下线', { enemyName: node.name });
+  }
+  if (destroyed > 0) sound('hurt');
+  return destroyed;
+}
+function guaranteeOpeningInfra() {
+  if (!state || !Array.isArray(state.drawPile)) return;
+  const idx = state.drawPile.findIndex(isInfraCard);
+  if (idx < 0) return;
+  const node = state.drawPile.splice(idx, 1)[0];
+  state.drawPile.push(node);
+  log('起手调度：一张基础设施牌进入起手。');
 }
 
 /* ---------- 出牌 ---------- */
@@ -2924,14 +3176,24 @@ function effectiveCardCost(c) {
     const nd = state.nextDiscount;
     if (nd.kind === 'all' || nd.kind === c.type) cost = Math.max(0, cost - nd.amount);
   }
+  if (state && state.policies && state.policies.indexOf('pol_leastpriv') !== -1 && !state.leastPrivUsedThisTurn) cost = Math.max(0, cost - 1);
   return Math.max(0, cost);
 }
 function playCard(index, targetIdx, partnerIdx) {
   if (!state || state.phase !== 'player') return;
   const card = state.hand[index];
   if (!card) return;
+  if (isInfraCard(card)) { deployInfra(index); return; }
+  if (card.type === 'system' && state.systems.indexOf(card.id) !== -1) { log('安全系统「' + card.name + '」已上线，同名不叠加。'); return; }
+  if (card.type === 'policy' && state.policies.indexOf(card.id) !== -1) { log('管控制度「' + card.name + '」已生效，同名不叠加。'); return; }
+  const leastPrivReady = state.policies.indexOf('pol_leastpriv') !== -1 && !state.leastPrivUsedThisTurn;
   const payCost = effectiveCardCost(card);
-  if (payCost > state.energy) return;
+  if (!canAffordCard(payCost)) return;
+  if (state.energy < payCost) {
+    tapInfraForEnergy(payCost - state.energy);
+    if (!state || state.phase !== 'player') return;
+    if (state.energy < payCost) return;
+  }
 
   if (typeof targetIdx === 'number' && Array.isArray(state.enemies) && state.enemies[targetIdx] && state.enemies[targetIdx].hp > 0) {
     state.targetIdx = targetIdx;
@@ -2949,10 +3211,11 @@ function playCard(index, targetIdx, partnerIdx) {
   if (firstStrike) state.attackBonus = (state.attackBonus || 0) + 4;
 
   state.energy -= payCost;
+  if (leastPrivReady) state.leastPrivUsedThisTurn = true;
   if (state.nextDiscount && (state.nextDiscount.kind === 'all' || state.nextDiscount.kind === card.type)) state.nextDiscount = null;
   state.hand.splice(index, 1);
-  if (card.type === 'partner') {
-    /* 伙伴卡打出后成为常驻伙伴，本场战斗不再回到牌堆 */
+  if (card.type === 'partner' || card.type === 'system' || card.type === 'policy') {
+    /* 常驻牌/已上线协同牌本场战斗不再回到牌堆，也不会再被抽到 */
   } else if (card.exhaust) {
     /* 消耗：本场战斗不再回到牌堆 */
   } else {
@@ -2961,6 +3224,15 @@ function playCard(index, targetIdx, partnerIdx) {
   log('你打出「' + card.name + '」。');
   sound('card');
   card.play();
+  if ((card.type === 'policy' || card.type === 'person') && state.systems.indexOf('sys_siem') !== -1 && !state.siemUsedThisTurn) {
+    state.siemUsedThisTurn = true;
+    drawCards(1);
+    log('协同：SIEM 关联平台采到制度或人员数据，抽 1 张牌。');
+  }
+  if (card.type === 'person' && state.systems.indexOf('sys_edr') !== -1) {
+    gainBlock(3, true);
+    log('协同：EDR 控制台为新上线的值守人员加上 3 点护盾。');
+  }
   if (firstStrike) state.attackBonus = Math.max(0, (state.attackBonus || 0) - 4);
   if (card.type === 'attack') state.attackPlayedThisTurn = true;
   state._blockTargetIdx = null;
@@ -3104,7 +3376,7 @@ function advanceMapProgress() {
 
 function scaleMoves(moves, mult) {
   return moves.map(function (m) {
-    return { dmg: Math.round(m.dmg * mult), text: m.text, debuff: m.debuff || 0, target: m.target || 'front' };
+    return { dmg: Math.round(m.dmg * mult), text: m.text, debuff: m.debuff || 0, target: m.target || 'front', destroyInfra: m.destroyInfra || 0 };
   });
 }
 function makeFloor(layer, kindOverride) {
@@ -3137,9 +3409,9 @@ function makeFloor(layer, kindOverride) {
 
   if (kind === 'elite') {
     const tpl = ENEMIES[rand(ENEMIES.length)];
-    const affixes = shuffle(AFFIXES).slice(0, 1);
-    let hpMult = 1.25;
-    let dmgMult = 1.0;
+    const affixes = shuffle(AFFIXES).slice(0, ELITE_AFFIX_COUNT);
+    let hpMult = ELITE_HP_MULT;
+    let dmgMult = ELITE_DMG_MULT;
     let thorns = 0, regen = 0, leech = 0;
     const names = [];
     for (let i = 0; i < affixes.length; i++) {
@@ -3207,11 +3479,11 @@ function makeNormalEnemies(layer) {
     if (idx < 0) idx = rand(ENEMIES.length);
     used[idx] = true;
     const tpl = ENEMIES[idx];
-    const hp = Math.max(8, Math.round(tpl.hp * hpScale * hpMult * ascHpMul()));
+    const hp = Math.max(8, Math.round(tpl.hp * hpScale * hpMult * ascHpMul() * NORMAL_HP_MULT));
     arr.push({
       name: tpl.name, tag: tpl.tag, art: tpl.art, color: tpl.color,
       hp: hp, maxHp: hp,
-      moves: scaleMoves(tpl.moves, dmgScale * dmgMult * ascDmgMul()),
+      moves: scaleMoves(tpl.moves, dmgScale * dmgMult * ascDmgMul() * NORMAL_DMG_MULT),
       moveIdx: 0, weak: 0, stun: 0, vuln: 0, thorns: 0, regen: 0, leech: 0,
       isElite: false, isBoss: false, enraged: false, affixNames: []
     });
@@ -3244,6 +3516,13 @@ function startBattle(forceKind) {
   state.drawPile = shuffle(state.cards.map(copyCard));
   state.hand = [];
   state.discard = [];
+  state.nodes = [];
+  state.infraDeployedThisTurn = 0;
+  state.systems = [];
+  state.policies = [];
+  state.siemUsedThisTurn = false;
+  state.monitorUsedThisTurn = false;
+  state.leastPrivUsedThisTurn = false;
   state.block = 0;
   state.turns = 0;
   state.energyPenalty = 0;
@@ -3260,6 +3539,7 @@ function startBattle(forceKind) {
   else if (state.floorKind === 'elite') prefix = '【精英】';
   const names = state.enemies.map(function (e) { return e.name; }).join('、');
   log('—— 第 ' + state.layer + ' 夜班' + prefix + ' 开始，检测到威胁：' + names + ' ——');
+  guaranteeOpeningInfra();
   if (state.floorKind === 'boss') sound('boss');
   startPlayerTurn();
 }
@@ -3281,6 +3561,11 @@ function startPlayerTurn() {
   state.nextDiscount = null;
   state.blockGainedThisTurn = 0;
   state.retainHalf = false;
+  if (Array.isArray(state.nodes)) state.nodes.forEach(function (n) { n.spent = false; });
+  state.infraDeployedThisTurn = 0;
+  state.siemUsedThisTurn = false;
+  state.monitorUsedThisTurn = false;
+  state.leastPrivUsedThisTurn = false;
   state.energy = Math.max(0, state.maxEnergy - state.energyPenalty);
   state.energyPenalty = 0;
   const env = currentEnv();
@@ -3306,7 +3591,6 @@ function startPlayerTurn() {
     log('威胁情报订阅：对「' + state.enemy.name + '」造成 2 点压制。');
   }
   if (hasRelic('bigscreen') && state.enemies && state.enemies.some(function (en) {
-    if (en.stun > 0) return false;
     const mv = en.moves[en.moveIdx % en.moves.length];
     return !!(mv && mv.dmg > 0);
   })) gainBlock(3, true);
@@ -3318,10 +3602,21 @@ function startPlayerTurn() {
   }
   if (state.turns === 1 && metaLevel('startblock') > 0) gainBlock(metaLevel('startblock') * 2, true);
 
-  drawUpTo(5);
+  drawCards(TURN_DRAW);
   if (state.turns === 1 && metaLevel('draw') > 0) drawCards(1);
   if (env.turnDraw) drawCards(env.turnDraw);
   if (hasRelic('kpi') && state.block >= 10) drawCards(1);
+  if (state.systems.indexOf('sys_backup') !== -1 && state.policies.length > 0) {
+    gainBlock(4, true);
+    drawCards(1);
+    log('协同：备份校验系统读取管控制度，获得 4 点护盾并抽 1 张牌。');
+  }
+  if (state.policies.indexOf('pol_zerotrust') !== -1) {
+    const ztAmount = state.systems.length > 0 ? 4 : 2;
+    gainBlock(ztAmount, true);
+    if (state.systems.length > 0) drawCards(1);
+    log('管控制度「零信任访问制度」：获得 ' + ztAmount + ' 点护盾' + (state.systems.length > 0 ? '并抽 1 张牌' : '') + '。');
+  }
   state.phase = 'player';
   sound('turn');
   cleanupDeadEnemies();
@@ -3355,6 +3650,12 @@ function endTurn() {
     fx('hurt', loss);
     sound('hurt');
     if (state.hp <= 0) { gameOver(); return; }
+  }
+  if (state.hand.length > 0) {
+    const discarded = state.hand.length;
+    state.discard.push.apply(state.discard, state.hand);
+    state.hand = [];
+    log('结束回合：弃掉 ' + discarded + ' 张未打出的手牌。');
   }
   state.phase = 'enemy';
   sound('click');
@@ -3414,7 +3715,10 @@ function startCardDrag(ev, index) {
   if (!state || state.phase !== 'player') return;
   if (ev && typeof ev.button === 'number' && ev.button !== 0) return;
   const c = state.hand[index];
-  if (!c || effectiveCardCost(c) > state.energy) return;
+  if (!c) return;
+  if (isInfraCard(c)) {
+    if ((state.infraDeployedThisTurn || 0) >= INFRA_LIMIT_PER_TURN) { log('本回合已经部署过一张基础设施了。'); return; }
+  } else if (!canAffordCard(effectiveCardCost(c))) return;
   dragState = { index: index, startX: ev.clientX, startY: ev.clientY, moved: false, el: ev.currentTarget, ghost: null, pointerType: ev.pointerType || 'mouse' };
   if (ev.pointerType === 'mouse' && ev.preventDefault) ev.preventDefault();
 }
@@ -3456,7 +3760,9 @@ function onDragEnd(ev) {
   if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
   if (!state || state.phase !== 'player') return;
   const c = state.hand[d.index];
-  if (!c || effectiveCardCost(c) > state.energy) return;
+  if (!c) return;
+  if (isInfraCard(c)) { if (!d.moved) deployInfra(d.index); return; }
+  if (!canAffordCard(effectiveCardCost(c))) return;
   if (d.moved) {
     let targetEl = null;
     try { targetEl = document.elementFromPoint(ev.clientX, ev.clientY); } catch (err) { targetEl = null; }
@@ -3551,20 +3857,17 @@ function enemyHitCompanion(e, move, defender, dmg) {
 }
 
 function enemyActOne(e) {
+  const isolated = e.stun > 0;
+  if (isolated) {
+    e.stun = Math.max(0, e.stun - 1);
+    log('「' + e.name + '」被隔离：本次攻击伤害归零，其它招式效果照常结算。');
+  }
+
   /* 自修复词缀 */
   if (e.regen > 0 && e.hp < e.maxHp) {
     const healed = Math.min(e.regen, e.maxHp - e.hp);
     e.hp += healed;
     log('「' + e.name + '」自修复，恢复 ' + healed + ' 点压制值。');
-  }
-
-  /* 被隔离：跳过行动 */
-  if (e.stun > 0) {
-    e.stun--;
-    if (e.weak > 0) e.weak = Math.max(0, e.weak - 1);
-    if (e.vuln > 0) e.vuln = Math.max(0, e.vuln - 1);
-    log('「' + e.name + '」被隔离，本回合无法行动。');
-    return;
   }
 
   /* Boss 狂暴阶段 */
@@ -3585,12 +3888,14 @@ function enemyActOne(e) {
   let dmg = move.dmg;
   if (e.weak > 0) dmg = Math.floor(dmg * 0.75);
   dmg += alertBonus();
+  if (move.dmg > 0) dmg += enemyChainBonus(e);
   if (Array.isArray(state.companions)) {
     state.companions.forEach(function (cmp) {
       const t = COMPANIONS[cmp.id];
       if (t && t.effect === 'reduce') dmg = Math.max(0, dmg - t.value);
     });
   }
+  if (isolated) dmg = 0;
 
   if (dmg > 0) {
     const targetType = enemyTargetType(move);
@@ -3615,9 +3920,18 @@ function enemyActOne(e) {
     state.energyPenalty += move.debuff;
     log('你的节奏被打乱：下回合算力 -' + move.debuff + '。');
   }
+  if (move.destroyInfra) {
+    if (e.destroyUsed) {
+      log('「' + e.name + '」的拉闸断电本场已经用过，机房保护生效。');
+    } else {
+      const destroyed = destroyInfrastructure(move.destroyInfra);
+      if (destroyed > 0) e.destroyUsed = true;
+      log(destroyed > 0 ? '「' + e.name + '」拉闸断电：' + destroyed + ' 个机房节点被强制下线。' : '「' + e.name + '」试图拉闸断电，但机房区没有已部署节点。');
+    }
+  }
 
   /* 吸血词缀 */
-  if (e.leech > 0 && move.dmg > 0) {
+  if (e.leech > 0 && move.dmg > 0 && !isolated) {
     const beforeE = e.hp;
     e.hp = Math.min(e.maxHp, e.hp + e.leech);
     if (e.hp > beforeE) log('「' + e.name + '」吸血，恢复 ' + (e.hp - beforeE) + ' 点压制值。');
@@ -3754,6 +4068,15 @@ function cardRewardChoices(count) {
       const eid = weightedPickFrom(epicPool, weights);
       if (eid) picks[picks.length - 1] = eid;
     }
+  }
+  if (picks.length >= 3 && !picks.some(function (id) { return CARDS[id] && CARDS[id].type === 'infra'; }) && Math.random() < 0.35) {
+    const infraPool = unlockedRewardPool().filter(function (id) { return CARDS[id].type === 'infra' && picks.indexOf(id) === -1; });
+    let replaceAt = -1;
+    for (let i = picks.length - 1; i >= 0; i--) {
+      const rr = rarityOfCardId(picks[i]);
+      if (rr !== 'epic' && rr !== 'legend') { replaceAt = i; break; }
+    }
+    if (infraPool.length > 0 && replaceAt >= 0) picks[replaceAt] = infraPool[rand(infraPool.length)];
   }
   return picks.map(function (id) { return { kind: 'card', id: id }; });
 }
@@ -4182,10 +4505,11 @@ function resetGame() {
     layer: 1,
     floorKind: 'normal',
     hp: 100, maxHp: 100,
-    energy: 3, maxEnergy: 3,
+    energy: 1, maxEnergy: 1,
     energyPenalty: 0, block: 0,
     cards: [], relics: [],
-    drawPile: [], hand: [], discard: [],
+    drawPile: [], hand: [], discard: [], nodes: [], infraDeployedThisTurn: 0,
+    systems: [], policies: [], siemUsedThisTurn: false, monitorUsedThisTurn: false, leastPrivUsedThisTurn: false,
     enemy: null, enemies: [], targetIdx: 0, turns: 0, log: [],
     phase: 'start',
     rewardChoices: [], rewardType: 'card',
@@ -4214,10 +4538,10 @@ function applyRole(role) {
   state.hp = state.maxHp;
   state.energy = role.energy + energyBonus;
   state.maxEnergy = role.energy + energyBonus;
-  state.cards = role.cards.map(function (id) { return cardFromId(id, false); });
+  state.cards = role.cards.concat(STARTING_INFRA).map(function (id) { return cardFromId(id, false); });
   state.relics = role.relics.slice();
   role.relics.forEach(function (id) { applyRelicOnGain(id); });
-  role.cards.forEach(function (id) { markSeenCard(id); });
+  state.cards.forEach(function (c) { markSeenCard(c.id); });
   role.relics.forEach(function (id) { markSeenRelic(id); });
   saveMeta();
 }
@@ -4284,7 +4608,8 @@ function render() {
       : 'linear-gradient(90deg,#a40e26,#f85149)';
 
   let dots = '';
-  for (let i = 0; i < state.maxEnergy; i++) {
+  const dotSlots = Math.max(state.maxEnergy || 0, state.energy || 0);
+  for (let i = 0; i < dotSlots; i++) {
     dots += '<span class="dot ' + (i < state.energy ? 'on' : 'off') + '"></span>';
   }
   const alertVal = state.alert || 0;
@@ -4320,8 +4645,8 @@ function render() {
       '<div class="stat-top"><span class="label">系统完整性</span><span class="num">' + state.hp + '/' + state.maxHp + '</span></div>' +
       '<div class="bar"><i style="width:' + hpPct + '%; background:' + hpColor + '"></i></div>' +
     '</div>' +
-    '<div class="stat stat-energy">' +
-      '<div class="stat-top"><span class="label">算力</span></div>' +
+    '<div class="stat stat-energy" title="当前可用算力。机房节点每回合可占用一次产出算力；出牌时会自动占用需要的节点。">' +
+      '<div class="stat-top"><span class="label">算力</span><span class="num">' + state.energy + '</span></div>' +
       '<div class="dots">' + dots + '</div>' +
     '</div>' +
     '<div class="stat">' +
@@ -4393,6 +4718,50 @@ function render() {
     }
   }
 
+  /* 机房区（基础设施节点） */
+  const ib = $('infraBar');
+  if (ib) {
+    if (state.phase === 'player' || state.phase === 'enemy') {
+      ib.classList.remove('hidden');
+      const nodes = Array.isArray(state.nodes) ? state.nodes : [];
+      const deployLeft = Math.max(0, INFRA_LIMIT_PER_TURN - (state.infraDeployedThisTurn || 0));
+      const nodeHtml = nodes.length > 0 ? nodes.map(function (n, i) {
+        const out = infraOutput(n);
+        const locked = n.spent || state.phase !== 'player';
+        const stateText = n.spent ? '已占用' : '可用 → +' + out + ' 算力' + (n.alertOnTap ? ' · 告警 +' + n.alertOnTap : '');
+        return '<button type="button" class="infra-node' + (n.spent ? ' spent' : '') + '"' + (locked ? ' disabled' : ' onclick="tapInfra(' + i + ')"') +
+          ' aria-label="' + escapeHtml(n.name + '，' + stateText) + '" title="' + escapeHtml(n.name + '：' + n.desc) + '">' +
+          '<span class="infra-name">' + escapeHtml(n.name) + '</span>' +
+          '<span class="infra-stat">' + stateText + '</span>' +
+        '</button>';
+      }).join('') : '<span class="infra-empty">尚无已部署节点</span>';
+      ib.innerHTML = '<span class="infra-label">机房区<em>点可用节点产算力 · 本回合还能部署 ' + deployLeft + ' 张</em></span>' + nodeHtml;
+    } else {
+      ib.classList.add('hidden');
+      ib.innerHTML = '';
+    }
+  }
+
+  /* 协同台：已上线的安全系统 / 管控制度 */
+  const ob = $('opsBar');
+  if (ob) {
+    if (state.phase === 'player' || state.phase === 'enemy') {
+      const sids = Array.isArray(state.systems) ? state.systems : [];
+      const pids = Array.isArray(state.policies) ? state.policies : [];
+      const opsChips = sids.map(function (id) {
+        return '<span class="ops-chip" title="' + escapeHtml(CARDS[id].desc) + '">系统 · ' + escapeHtml(CARDS[id].name) + '</span>';
+      }).concat(pids.map(function (id) {
+        return '<span class="ops-chip policy" title="' + escapeHtml(CARDS[id].desc) + '">制度 · ' + escapeHtml(CARDS[id].name) + '</span>';
+      })).join('');
+      ob.innerHTML = '<span class="ops-label">协同台<em>系统 ' + sids.length + ' · 制度 ' + pids.length + '</em></span>' +
+        (opsChips || '<span class="infra-empty">还没有上线安全系统或管控制度</span>');
+      ob.classList.remove('hidden');
+    } else {
+      ob.classList.add('hidden');
+      ob.innerHTML = '';
+    }
+  }
+
   /* 敌人面板（支持多个敌人，点击或拖拽选目标） */
   const ep = $('enemyPanel');
   const aliveEnemies = Array.isArray(state.enemies) ? state.enemies : (state.enemy ? [state.enemy] : []);
@@ -4405,7 +4774,7 @@ function render() {
       let extraText = '';
       let targetHtml = '';
       if (e.stun > 0) {
-        intentText = '已被隔离（将跳过下回合）';
+        intentText = '已被隔离（下一次攻击伤害归零）';
       } else {
         if (next.dmg > 0) {
           let eff = next.dmg;
@@ -4417,6 +4786,7 @@ function render() {
               if (t && t.effect === 'reduce') eff = Math.max(0, eff - t.value);
             });
           }
+          eff += enemyChainBonus(e);
           const ti = enemyTargetInfo(next);
           if (ti) {
             targetHtml = '<div class="intent-tgt tgt-' + ti.type + '">攻击指向：<b>' + escapeHtml(ti.label) + '</b>' +
@@ -4427,17 +4797,19 @@ function render() {
           }
         }
         if (next.debuff) extraText += ' · 下回合算力 -' + next.debuff;
+        if (next.destroyInfra) extraText += e.destroyUsed ? ' · 断电已用（本场仅 1 次）' : ' · 强制下线 ' + next.destroyInfra + ' 个机房节点（本场仅 1 次）';
       }
 
       let statuses = '';
       if (idx === state.targetIdx) statuses += '<span class="status-chip target-chip">当前目标</span>';
-      if (e.weak > 0) statuses += '<span class="status-chip weak">虚弱 ' + e.weak + ' 回合</span>';
-      if (e.stun > 0) statuses += '<span class="status-chip stun">隔离 ' + e.stun + ' 回合</span>';
-      if (e.vuln > 0) statuses += '<span class="status-chip vuln">易伤 ' + e.vuln + ' 回合</span>';
-      if (e.enraged) statuses += '<span class="status-chip rage">狂暴</span>';
-      if (alertBonus() > 0) statuses += '<span class="status-chip rage">告警加成 +' + alertBonus() + '</span>';
-      (e.affixNames || []).forEach(function (n) {
-        statuses += '<span class="status-chip affix">' + escapeHtml(n) + '</span>';
+      if (e.weak > 0) statuses += '<button type="button" class="status-chip clickable weak" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'weak\')" aria-label="虚弱 ' + e.weak + ' 回合，点击查看详情">虚弱 ' + e.weak + ' 回合<span class="status-i">ⓘ</span></button>';
+      if (e.stun > 0) statuses += '<button type="button" class="status-chip clickable stun" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'stun\')" aria-label="隔离 ' + e.stun + ' 回合，点击查看详情">隔离 ' + e.stun + ' 回合<span class="status-i">ⓘ</span></button>';
+      if (e.vuln > 0) statuses += '<button type="button" class="status-chip clickable vuln" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'vuln\')" aria-label="易伤 ' + e.vuln + ' 回合，点击查看详情">易伤 ' + e.vuln + ' 回合<span class="status-i">ⓘ</span></button>';
+      if (e.enraged) statuses += '<button type="button" class="status-chip clickable rage" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'rage\')" aria-label="狂暴，点击查看详情">狂暴<span class="status-i">ⓘ</span></button>';
+      if (alertBonus() > 0) statuses += '<button type="button" class="status-chip clickable rage" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'alert\')" aria-label="告警加成，点击查看详情">告警加成 +' + alertBonus() + '<span class="status-i">ⓘ</span></button>';
+      if (e.chain && enemyChainBonus(e) > 0) statuses += '<span class="status-chip rage" title="每个其他存活的同链敌人使伤害 +2">攻击链 +' + enemyChainBonus(e) + '</span>';
+      (e.affixNames || []).forEach(function (n, ai) {
+        statuses += '<button type="button" class="status-chip clickable affix" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'affix\',' + ai + ')" aria-label="' + escapeHtml(n) + '，点击查看详情">' + escapeHtml(n) + '<span class="status-i">ⓘ</span></button>';
       });
 
       let artClass = 'enemy-art';
@@ -4478,11 +4850,12 @@ function render() {
     handEl.innerHTML = state.hand.map(function (c, i) {
       const eCost = effectiveCardCost(c);
       const discounted = eCost < c.cost;
-      const disabled = eCost > state.energy || state.phase !== 'player';
+      const disabled = state.phase !== 'player' || (isInfraCard(c) ? (state.infraDeployedThisTurn || 0) >= INFRA_LIMIT_PER_TURN : !canAffordCard(eCost));
+      const actionTitle = isInfraCard(c) ? '点击部署到机房区（每回合最多 1 张）' : '点击出牌；拖到敌人身上攻击它';
       const descText = c.id === 'allalert'
         ? '消耗全部告警（当前 ' + alertVal + ' 点）：造成 ' + Math.max(c.upgraded ? 6 : 4, alertVal * (c.upgraded ? 3 : 2)) + ' 点压制；随后告警清零。'
         : c.desc;
-      return '<div class="card ' + c.type + (disabled ? ' disabled' : '') + (discounted ? ' discounted' : '') + '" data-card-index="' + i + '" onpointerdown="startCardDrag(event, ' + i + ')" title="点击出牌；拖到敌人身上攻击它">' +
+      return '<div class="card ' + c.type + (disabled ? ' disabled' : '') + (discounted ? ' discounted' : '') + '" data-card-index="' + i + '" onpointerdown="startCardDrag(event, ' + i + ')" title="' + actionTitle + '">' +
         '<div class="cost' + (discounted ? ' disc' : '') + '">' + eCost + '</div>' +
         '<div class="name' + (c.upgraded ? ' up' : '') + '">' + escapeHtml(c.name) + '</div>' +
         '<div class="type">' + typeLabel(c.type) + (c.exhaust ? ' · 消耗' : '') + '</div>' +
@@ -4508,6 +4881,89 @@ function render() {
 
   /* 播放战斗特效 */
   flushFx();
+}
+
+function closeStatusDetail() {
+  const modal = $('statusModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.innerHTML = '';
+}
+function openStatusDetail(enemyIndex, kind, affixIndex) {
+  if (!state) return;
+  const enemies = Array.isArray(state.enemies) ? state.enemies : [];
+  const e = enemies[enemyIndex];
+  if (!e) return;
+  let title = '', tone = '', turns = '', rule = '', timing = '';
+  if (kind === 'weak') {
+    title = '虚弱'; tone = 'weak'; turns = '剩余 ' + e.weak + ' 回合';
+    rule = '敌人造成的攻击伤害 ×0.75（向下取整）。';
+    timing = '在敌方每次行动后减少 1 回合。<br>例：10 点基础伤害 → ' + Math.floor(10 * 0.75) + ' 点。告警加成、伙伴减伤在此之后结算。';
+  } else if (kind === 'vuln') {
+    title = '易伤'; tone = 'vuln'; turns = '剩余 ' + e.vuln + ' 回合';
+    let example = Math.floor(14 * 1.5);
+    let hunt = '';
+    if (hasRelic('huntplatform')) {
+      example = Math.floor(example * 1.25);
+      hunt = '你持有「猎捕平台」：易伤伤害再 ×1.25。';
+    }
+    rule = '受到的压制伤害 ×1.5（向下取整）。' + hunt;
+    timing = '在敌方每次行动后减少 1 回合。<br>例：14 点基础压制 → ' + example + ' 点（不含本回合压制伤害加成）。';
+  } else if (kind === 'stun') {
+    title = '隔离'; tone = 'stun'; turns = '剩余 ' + e.stun + ' 回合';
+    rule = '下一次攻击的伤害归零，但敌人仍会执行招式中的其它效果（如扣算力）。隔离不能叠加。';
+    timing = '敌方行动后消耗 1 层；再次施加隔离只会保持 1 层。虚弱和易伤照常递减。';
+  } else if (kind === 'rage') {
+    title = '狂暴'; tone = 'rage'; turns = '不会自行消失';
+    rule = 'BOSS 生命降到一半以下后进入狂暴阶段，改用更强的专属招式。';
+    timing = '进入狂暴后不会自行消失。';
+  } else if (kind === 'alert') {
+    title = '告警加成'; tone = 'rage'; turns = '当前全局';
+    rule = '每 3 点告警使敌人伤害 +1；当前告警 ' + (state.alert || 0) + ' 点 → 敌人伤害 +' + alertBonus() + '。';
+    timing = '告警上限 ' + ALERT_MAX + '；达到上限会触发误报风暴：你失去 ' + ALERT_STORM_DMG + ' 点完整性并清零告警。';
+  } else if (kind === 'affix') {
+    const names = e.affixNames || [];
+    const ai = typeof affixIndex === 'number' ? affixIndex : 0;
+    const name = names[ai] || '';
+    const af = AFFIXES.find(function (x) { return x.name === name; });
+    title = name || '精英词缀'; tone = 'affix'; turns = '精英词缀';
+    rule = af ? af.desc + '。' : '此威胁带有一个特殊词缀。';
+    timing = '本场战斗持续生效。';
+  } else {
+    return;
+  }
+
+  const others = [];
+  if (e.weak > 0 && kind !== 'weak') others.push({ k: 'weak', label: '虚弱 ' + e.weak });
+  if (e.stun > 0 && kind !== 'stun') others.push({ k: 'stun', label: '隔离 ' + e.stun });
+  if (e.vuln > 0 && kind !== 'vuln') others.push({ k: 'vuln', label: '易伤 ' + e.vuln });
+  if (e.enraged && kind !== 'rage') others.push({ k: 'rage', label: '狂暴' });
+  if (alertBonus() > 0 && kind !== 'alert') others.push({ k: 'alert', label: '告警加成 +' + alertBonus() });
+  (e.affixNames || []).forEach(function (n, ai) {
+    if (kind !== 'affix' || ai !== affixIndex) others.push({ k: 'affix', label: n, ai: ai });
+  });
+  let othersHtml = '';
+  if (others.length > 0) {
+    othersHtml = '<div class="status-other"><span class="status-other-label">同一敌人的其他状态：</span>' + others.map(function (o) {
+      const extraArg = o.k === 'affix' ? ',' + o.ai : '';
+      return '<button type="button" class="status-other-btn" onclick="openStatusDetail(' + enemyIndex + ',\'' + o.k + '\'' + extraArg + ')">' + escapeHtml(o.label) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  const modal = $('statusModal');
+  if (!modal) return;
+  modal.innerHTML = '<div class="status-sheet" role="dialog" aria-modal="true" aria-labelledby="statusDetailTitle" onclick="event.stopPropagation()">' +
+    '<div class="status-sheet-head"><span class="status-sheet-kicker">' + escapeHtml(e.name || '威胁') + ' · 状态详情</span>' + (turns ? '<span class="status-turns">' + escapeHtml(turns) + '</span>' : '') + '</div>' +
+    '<h3 id="statusDetailTitle" class="status-sheet-title ' + tone + '">' + escapeHtml(title) + '</h3>' +
+    '<div class="status-sheet-rule">' + rule + '</div>' +
+    '<div class="status-sheet-timing">' + timing + '</div>' + othersHtml +
+    '<div class="status-close-row"><button type="button" class="btn secondary status-close" onclick="closeStatusDetail()">知道了</button></div>' +
+  '</div>';
+  modal.classList.remove('hidden');
+  try {
+    const focusEl = document.querySelector('#statusModal .status-close');
+    if (focusEl && focusEl.focus) focusEl.focus();
+  } catch (err) { /* ignore */ }
 }
 
 function renderOverlay() {
@@ -4598,7 +5054,7 @@ function renderOverlay() {
         '<div class="role-desc">' + escapeHtml(r.desc) + '</div>' +
         '<div class="role-passive">被动 · ' + escapeHtml(r.passive) + '：' + escapeHtml(r.passiveDesc) + '</div>' +
         '<div class="role-arch">绑定流派：' + escapeHtml(ARCH_INFO[r.mainArch].name) + '（主） / ' + escapeHtml(ARCH_INFO[r.subArch].name) + '（副）</div>' +
-        '<div class="role-stats">完整性 ' + (r.hp + metaLevel('hp') * 5) + ' · 算力 ' + (r.energy + (metaLevel('energy') ? 1 : 0)) + (relicNames ? ' · 初始设备 ' + escapeHtml(relicNames) : '') + '</div>' +
+        '<div class="role-stats">完整性 ' + (r.hp + metaLevel('hp') * 5) + ' · 基础算力 ' + (r.energy + (metaLevel('energy') ? 1 : 0)) + ' · 初始机房 ×' + STARTING_INFRA.length + (relicNames ? ' · 初始设备 ' + escapeHtml(relicNames) : '') + '</div>' +
         '<div class="role-go">以此岗位开始 <span class="role-go-arrow">→</span></div>' +
       '</div>';
     }).join('');
@@ -4647,7 +5103,9 @@ function renderOverlay() {
         '<details class="briefing">' +
           '<summary><span>值班简报</span><em>第一次值班？展开看 1 分钟规则</em><i>＋</i></summary>' +
           '<div class="rules">' +
-            '<div><b>系统完整性</b>：归零就下班；<b>算力</b>每回合刷新；<b>压制</b>清空所有威胁即通过这一夜。</div>' +
+            '<div><b>系统完整性</b>：归零就下班；<b>算力</b>来自每回合的基础算力 + 机房节点；<b>压制</b>清空所有威胁即通过这一夜。</div>' +
+            '<div><b>基础设施</b>：牌组里带「基建」的牌。每回合最多部署 1 张到机房区；点可用节点占用它获得算力，出牌时也会自动占用。节点每回合开始时恢复，剩余算力不保留。起手保底 1 张基建牌。</div>' +
+            '<div><b>交接班抽牌</b>：每回合开始抽 4 张牌；结束回合时，未打出的手牌会全部进入弃牌堆，下回合再抽。</div>' +
             '<div>普通层会出现 <b>1~3 个威胁</b>：点击敌人选中目标，或把卡牌<b>拖到敌人身上</b>攻击它。</div>' +
             '<div>敌人意图会显示<b>攻击指向</b>：可能绕过前排直接打你，或群攻你+所有前排伙伴；被瞄准的伙伴会标红。</div>' +
             '<div>部分防御伙伴（防火墙、WAF 云防护、EDR 探针、蜜罐网络、零信任网关）有<b>生命值</b>（随层数成长），会优先替你挨打；点选伙伴后再出防御牌，或把带护盾的牌拖到伙伴身上，就能给它加盾（伙伴护盾每回合刷新）。</div>' +
@@ -4771,7 +5229,7 @@ function renderOverlay() {
       const rar = RARITY_INFO[c.rarity] || RARITY_INFO.common;
       const archName = (c.arch && ARCH_INFO[c.arch]) ? ARCH_INFO[c.arch].name : '';
       return '<div class="reward-card ' + c.type + '" onclick="chooseReward(' + i + ')">' +
-        '<div class="reward-kicker">' + typeLabel(c.type) + ' · ' + c.cost + ' 算力' + (c.exhaust ? ' · 消耗' : '') +
+        '<div class="reward-kicker">' + typeLabel(c.type) + ' · ' + (c.type === 'infra' ? '免费部署' : c.cost + ' 算力') + (c.exhaust ? ' · 消耗' : '') +
           ' <span class="rarity-badge ' + rar.cls + '">' + rar.name + '</span>' +
           (archName ? ' <span class="arch-tag">' + archName + '</span>' : '') + '</div>' +
         '<div class="reward-name">' + escapeHtml(c.name) + '</div>' +
@@ -4802,7 +5260,7 @@ function renderOverlay() {
         const c = CARDS[item.id];
         if (!c) return '';
         const rr = RARITY_INFO[c.rarity] || RARITY_INFO.common;
-        kicker = typeLabel(c.type) + ' · ' + c.cost + ' 算力 · ' + rr.name;
+        kicker = typeLabel(c.type) + ' · ' + (c.type === 'infra' ? '免费部署' : c.cost + ' 算力') + ' · ' + rr.name;
         title = c.name;
         desc = c.desc;
         flavor = c.flavor || '';
@@ -4915,7 +5373,7 @@ function renderMetaOverlay() {
 
   let body = '';
   if (metaView === 'cards') {
-    const archFilters = [['all', '全部流派'], ['fort', '纵深防御'], ['buy', '安全采购'], ['vuln', '漏洞管理'], ['energy', '值班过载'], ['ctrl', '应急处置'], ['neutral', '中立'], ['classic', '经典']];
+    const archFilters = [['all', '全部流派'], ['infra', '基础设施'], ['fort', '纵深防御'], ['buy', '安全采购'], ['vuln', '漏洞管理'], ['energy', '值班过载'], ['ctrl', '应急处置'], ['neutral', '中立'], ['classic', '经典']];
     const rarityFilters = [['all', '全部稀有度'], ['common', '普通'], ['rare', '稀有'], ['epic', '史诗'], ['legend', '传说']];
     let filterHtml = '<div class="meta-filter-row">' + archFilters.map(function (a) {
       return '<button class="meta-filter-btn' + (metaArchFilter === a[0] ? ' active' : '') + '" onclick="setCardFilter(\'arch\',\'' + a[0] + '\')">' + a[1] + '</button>';
@@ -5008,6 +5466,7 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   document.addEventListener('pointermove', onDragMove);
   document.addEventListener('pointerup', onDragEnd);
   document.addEventListener('pointercancel', onDragCancel);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeStatusDetail(); });
 }
 </script>
 </body>
