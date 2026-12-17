@@ -111,6 +111,7 @@
   #hand {
     flex: 1; display: flex; gap: 10px; align-items: center;
     overflow-x: auto; overflow-y: hidden; padding: 12px 6px 8px; min-height: 172px;
+    touch-action: pan-x; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
   }
   #hand::-webkit-scrollbar { height: 6px; }
   #hand::-webkit-scrollbar-thumb { background: #2a3a4f; border-radius: 3px; }
@@ -447,7 +448,7 @@
     50% { box-shadow: 0 0 0 1px #56d364, 0 0 14px rgba(86,211,100,.28); }
   }
   .status-chip.target-chip { color: #56d364; border-color: #2a5145; }
-  .card { touch-action: none; }
+  .card { touch-action: pan-x; }
   .card.dragging { opacity: .35; }
   .drag-ghost { position: fixed; transform: translate(-50%, -120%); background: #1b2635; border: 1px solid #56d364; color: #e6edf3; padding: 6px 10px; border-radius: 8px; pointer-events: none; z-index: 60; font-size: 12px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
   .btn:disabled { opacity: .55; cursor: not-allowed; }
@@ -3389,15 +3390,21 @@ function startCardDrag(ev, index) {
   if (ev && typeof ev.button === 'number' && ev.button !== 0) return;
   const c = state.hand[index];
   if (!c || effectiveCardCost(c) > state.energy) return;
-  dragState = { index: index, startX: ev.clientX, startY: ev.clientY, moved: false, el: ev.currentTarget, ghost: null };
-  try { if (ev.currentTarget && ev.currentTarget.setPointerCapture) ev.currentTarget.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ }
-  if (ev.preventDefault) ev.preventDefault();
+  dragState = { index: index, startX: ev.clientX, startY: ev.clientY, moved: false, el: ev.currentTarget, ghost: null, pointerType: ev.pointerType || 'mouse' };
+  if (ev.pointerType === 'mouse' && ev.preventDefault) ev.preventDefault();
 }
 function onDragMove(ev) {
   if (!dragState) return;
   const dx = ev.clientX - dragState.startX;
   const dy = ev.clientY - dragState.startY;
   if (!dragState.moved && (dx * dx + dy * dy) > 36) {
+    if (dragState.pointerType !== 'mouse' && Math.abs(dx) > Math.abs(dy)) {
+      /* 横向滑动交给手牌滚动，不当作拖牌 */
+      if (dragState.el && dragState.el.classList) dragState.el.classList.remove('dragging');
+      if (dragState.ghost && dragState.ghost.parentNode) dragState.ghost.parentNode.removeChild(dragState.ghost);
+      dragState = null;
+      return;
+    }
     dragState.moved = true;
     if (dragState.el && dragState.el.classList) dragState.el.classList.add('dragging');
     const c = state.hand[dragState.index];
