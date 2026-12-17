@@ -589,18 +589,120 @@
   }
 
   @media (max-width: 720px) {
-    html, body { height: auto; min-height: 100%; overflow-y: auto; }
-    #app { padding: 10px; height: auto; min-height: 100vh; }
+    html, body { height: auto; min-height: 100%; overflow-y: auto; overflow-x: hidden; }
+    #app { padding: 8px 8px 226px; height: auto; min-height: 100vh; gap: 8px; padding-bottom: calc(226px + env(safe-area-inset-bottom, 0px)); }
+    #topbar { gap: 6px; align-items: center; }
+    .brand { font-size: 15px; letter-spacing: 0; white-space: nowrap; }
     .brand span { display: none; }
-    .stat.hp { min-width: 140px; }
-    .bar { width: 140px; }
-    .card { flex-basis: 132px; width: 132px; }
-    #bottom { flex-direction: column; align-items: stretch; }
-    #endTurnBtn { align-self: flex-end; }
-    .enemy-art { width: 64px; height: 64px; }
-    #logPanel { max-height: 160px; }
-    .panel { padding: 20px 16px; }
+    .top-right { gap: 6px; min-width: 0; flex: 1; justify-content: flex-end; }
+    .meta { font-size: 10px; letter-spacing: 0; min-width: 0; flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; }
+    .meta b { font-size: 10px; }
+    .meta-best { display: none; }
+    .kind-chip { font-size: 9px; padding: 0 4px; letter-spacing: 0; }
+    .env-chip, .asc-chip { font-size: 9px; padding: 0 4px; }
+    .icon-btn { font-size: 10px; padding: 4px 7px; white-space: nowrap; flex: 0 0 auto; }
+    #hud { gap: 8px 10px; padding: 8px 10px; }
+    .hero-art { width: 44px; height: 44px; }
+    .stat { gap: 3px; }
+    .stat.hp { min-width: 0; flex: 1 1 150px; }
+    .bar { width: 100%; }
+    .stat .label { font-size: 10px; letter-spacing: .5px; }
+    .stat-top { gap: 5px; }
+    .stat-energy .dots { gap: 3px; height: 18px; }
+    .dot { width: 10px; height: 10px; }
+    .block-val, .budget-val { font-size: 16px; height: 18px; line-height: 18px; }
+    .stat-alert { flex: 1 1 120px; }
+    .stat-budget { flex: 0 0 auto; }
+    .relics { margin-left: 0; width: 100%; gap: 4px; }
+    .relic-chip { font-size: 10px; padding: 2px 6px; }
+    #partnerBar { gap: 6px; padding: 5px 7px; }
+    .partner-label { flex-direction: row; align-items: center; gap: 6px; font-size: 10px; width: 100%; }
+    .partner-label em { font-size: 8.5px; }
+    .partner-unit { flex: 1 1 100%; max-width: none; min-width: 0; padding: 5px 7px 5px 5px; gap: 6px; border-radius: 9px; }
+    .partner-art { width: 42px; height: 42px; }
+    .partner-name { font-size: 12px; }
+    .partner-eff { font-size: 9.5px; }
+    .partner-hp-row { margin-top: 2px; }
+    .partner-aim-mark, .partner-guard-mark { font-size: 8.5px; }
+    #toolBar { gap: 5px; padding: 6px 7px; margin: 0; }
+    .tool-label { flex-direction: row; align-items: center; gap: 6px; width: 100%; font-size: 10px; }
+    .tool-label em { font-size: 8.5px; }
+    .tool-chip { flex: 1 1 calc(50% - 5px); max-width: none; padding: 5px 7px; }
+    .tool-name { font-size: 11px; }
+    .tool-desc { font-size: 9.5px; }
+    #enemyPanel { padding: 10px 8px; }
+    .enemy-list { grid-template-columns: minmax(0, 1fr); }
+    .enemy-art { width: 56px; height: 56px; }
+    .enemy-wrap { gap: 8px; }
+    .enemy-block { padding: 7px 8px; min-width: 0; }
+    .enemy-name { font-size: 16px; }
+    .enemy-tag { font-size: 9.5px; margin-left: 4px; letter-spacing: .5px; }
+    .enemy-hp-num { font-size: 12px; }
+    .intent { font-size: 12px; margin-top: 6px; }
+    .intent-tgt { font-size: 11px; }
+    .status-chip { font-size: 10px; padding: 1px 6px; }
+    #logPanel { max-height: 110px; font-size: 11.5px; padding: 6px 9px; }
+    #bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 8px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(10,15,22,.94), #0a0f16 30%); border-top: 1px solid #1f2e40; backdrop-filter: blur(4px); }
+    #hand { min-height: 0; padding: 8px 4px 4px; gap: 7px; }
+    .card { flex-basis: 124px; width: 124px; min-height: 134px; padding: 10px 8px 8px; gap: 4px; }
+    .card .name { font-size: 12px; }
+    .card .type { font-size: 9px; letter-spacing: 1px; }
+    .card .desc { font-size: 10.5px; line-height: 1.45; }
+    .card .flavor { font-size: 8.5px; line-height: 1.3; }
+    .card .cost { width: 22px; height: 22px; font-size: 11px; top: -6px; left: -6px; }
+    #endTurnBtn { align-self: stretch; min-width: 0; padding: 9px 14px; font-size: 13px; }
+    .panel { padding: 18px 14px 16px; max-height: 94vh; }
     .trim-grid { max-height: 40vh; }
+
+    /* 手机端开局界面 */
+    .start-panel { padding: 18px 14px 14px; }
+    .intro-kicker { font-size: 9px; letter-spacing: 2px; }
+    .hero-title { font-size: 36px !important; letter-spacing: 2px; }
+    .hero-live { font-size: 9px; padding: 2px 6px; }
+    .hero-sub { font-size: 14px; letter-spacing: 1px; }
+    .hero-sub span { font-size: 8.5px; letter-spacing: 1px; }
+    .hero-copy .lead { margin: 10px 0; font-size: 12.5px; line-height: 1.65; }
+    .hero-stats { gap: 6px; }
+    .hero-stat { flex: 1; min-width: 0; padding: 4px 7px; }
+    .hero-stat span { font-size: 8.5px; }
+    .hero-stat b { font-size: 12px; }
+    .continue-card { flex-wrap: wrap; gap: 2px 8px; padding: 8px 10px; margin: 2px 0 10px; }
+    .continue-tag { font-size: 8.5px; }
+    .continue-title { font-size: 12px; flex: 1 1 60%; }
+    .continue-meta { display: none; }
+    .quickstart { grid-template-columns: 1fr; gap: 5px; margin: 2px 0 10px; }
+    .qs-step { padding: 6px 8px; font-size: 10px; }
+    .qs-step b { display: inline; font-size: 11px; margin-right: 3px; }
+    .qs-no { padding: 1px 4px; font-size: 9px; }
+    .start-panel .role-title { margin-top: 10px; font-size: 11px; flex-wrap: wrap; gap: 5px; }
+    .role-title-hint { font-size: 9.5px; }
+    .start-panel .role-list { gap: 8px; }
+    .start-panel .role-card { padding: 11px; gap: 5px; min-width: 0; }
+    .role-name { font-size: 15px; }
+    .role-desc { font-size: 11.5px; }
+    .role-passive { font-size: 10.5px; }
+    .role-arch, .role-stats { font-size: 10px; }
+    .asc-row { font-size: 10.5px; gap: 6px; }
+    .asc-hint { flex-basis: 100%; }
+    .start-controls { align-items: stretch; gap: 8px; }
+    .start-controls .asc-row { width: 100%; }
+    .meta-cta { width: 100%; justify-content: space-between; padding: 8px 12px; font-size: 11.5px; }
+    .briefing summary { flex-wrap: wrap; gap: 4px 8px; padding: 8px 10px; font-size: 11.5px; }
+    .briefing summary em { flex-basis: 100%; font-size: 9px; }
+    .briefing .rules { font-size: 11.5px; padding: 0 12px 12px; }
+    .start-panel .fine { font-size: 9.5px; line-height: 1.6; }
+  }
+
+  /* 横屏手机 / 矮窗口：底部手牌回到正常文档流并允许整页滚动 */
+  @media (max-height: 500px) {
+    #app { padding-bottom: 8px; }
+    #bottom { position: static; left: auto; right: auto; bottom: auto; z-index: auto; flex-direction: row; align-items: center; gap: 8px; padding: 4px 0 8px; background: transparent; border-top: none; backdrop-filter: none; }
+    #hand { flex: 1; min-height: 0; padding: 8px 4px 4px; }
+    #endTurnBtn { align-self: center; min-width: 94px; }
+  }
+  @media (max-height: 500px) and (min-width: 721px) {
+    html, body { height: auto; overflow-y: auto; }
+    #app { height: auto; min-height: 100vh; }
   }
 </style>
 </head>
@@ -4117,7 +4219,7 @@ function render() {
   const envInfo = currentEnv();
   const envChip = state.env ? ' · <span class="env-chip" title="' + escapeHtml(envInfo.desc) + '">' + escapeHtml(envInfo.name) + '</span>' : '';
   const ascChip = state.asc > 0 ? ' · <span class="asc-chip">危机 ' + state.asc + '</span>' : '';
-  metaEl.innerHTML = '夜班 <b>' + state.layer + '</b>' + kindChip + ' · 最高纪录 <b>' + getBest() + '</b>' + envChip + ascChip;
+  metaEl.innerHTML = '夜班 <b>' + state.layer + '</b>' + kindChip + '<span class="meta-best"> · 最高纪录 <b>' + getBest() + '</b></span>' + envChip + ascChip;
   const sb = $('soundBtn');
   if (sb) sb.textContent = '声音:' + (Sound.enabled ? '开' : '关');
 
