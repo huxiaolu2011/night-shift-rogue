@@ -58,6 +58,12 @@
   .relics { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .relic-chip { font-size: 11px; padding: 3px 8px; border-radius: 99px; border: 1px solid #3a4a60; color: #9db4cc; background: #131c28; cursor: help; }
   .relic-chip.empty { opacity: .45; border-style: dashed; }
+  .temp-effects { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 2px; }
+  .temp-title { font-size: 10px; letter-spacing: .5px; color: #d29922; white-space: nowrap; }
+  .temp-chip { font-size: 11px; line-height: 1.3; padding: 2px 8px; border-radius: 99px; border: 1px solid #6b5a25; color: #ffd479; background: #2a210e; }
+  .temp-chip.dim { color: #9db4cc; border-color: #3a4a60; background: #131c28; }
+  .temp-chip.bad { color: #ff9f8f; border-color: #6f2e2e; background: #2a1315; }
+  .temp-chip.discount { color: #79c0ff; border-color: #2c4f7c; background: #0f1d2b; }
 
   #enemyPanel {
     background: linear-gradient(180deg, #131b27, #0f1620);
@@ -519,6 +525,11 @@
   .map-node.chosen { border-color: #79c0ff; opacity: .9; box-shadow: 0 0 0 1px #79c0ff; }
   .map-foot { margin-top: 10px; font-size: 11px; color: #7b8a9c; }
   .env-chip { display: inline-block; font-size: 10px; color: #ffd479; border: 1px solid #6b5520; background: #2a2110; border-radius: 99px; padding: 0 6px; white-space: nowrap; }
+  #envBanner { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding: 6px 12px; border-radius: 8px; border: 1px solid #3d3420; background: #17150f; font-size: 12px; line-height: 1.45; color: #9db4cc; }
+  #envBanner.hidden { display: none; }
+  #envBanner .env-banner-label { color: #a58a4b; font-size: 10px; letter-spacing: 1px; white-space: nowrap; }
+  #envBanner .env-banner-name { color: #ffd479; font-weight: 700; font-size: 13px; white-space: nowrap; }
+  #envBanner .env-banner-desc { flex: 1 1 200px; min-width: 0; color: #b8c5d3; }
   .env-banner { margin: 6px 0 10px; padding: 8px 10px; border: 1px solid #5a4320; background: #1b160c; border-radius: 8px; font-size: 12px; color: #ffd479; line-height: 1.5; }
   .env-banner span { color: #c9b98f; margin-left: 8px; }
   @keyframes mapPulse {
@@ -602,6 +613,9 @@
     .meta-best { display: none; }
     .kind-chip { font-size: 9px; padding: 0 4px; letter-spacing: 0; }
     .env-chip, .asc-chip { font-size: 9px; padding: 0 4px; }
+    #envBanner { padding: 5px 8px; gap: 2px 6px; font-size: 11px; }
+    #envBanner .env-banner-name { font-size: 12px; }
+    #envBanner .env-banner-desc { flex-basis: 100%; }
     .icon-btn { font-size: 10px; padding: 4px 7px; white-space: nowrap; flex: 0 0 auto; }
     #hud { gap: 8px 10px; padding: 8px 10px; }
     .hero-art { width: 44px; height: 44px; }
@@ -617,6 +631,9 @@
     .stat-budget { flex: 0 0 auto; }
     .relics { margin-left: 0; width: 100%; gap: 4px; }
     .relic-chip { font-size: 10px; padding: 2px 6px; }
+    .temp-effects { gap: 4px 5px; }
+    .temp-title { font-size: 9px; }
+    .temp-chip { font-size: 10px; padding: 1px 7px; }
     #partnerBar { gap: 6px; padding: 5px 7px; }
     .partner-label { flex-direction: row; align-items: center; gap: 6px; font-size: 10px; width: 100%; }
     .partner-label em { font-size: 8.5px; }
@@ -723,6 +740,7 @@
   </header>
 
   <section id="hud"></section>
+  <section id="envBanner" class="hidden" aria-label="本局值班环境"></section>
   <section id="partnerBar" class="hidden"></section>
   <section id="toolBar" class="hidden"></section>
 
@@ -1047,7 +1065,7 @@ const CARDS = {
   denoise:     { id: 'denoise',     name: '降噪过滤',     type: 'skill',   cost: 0, desc: '抽 1 张牌，告警 -2。', play: function () { drawCards(1); addAlert(-2); } },
   triage:      { id: 'triage',      name: '告警研判',     type: 'skill',   cost: 1, desc: '抽 2 张牌，告警 -3，获得 3 点护盾。', play: function () { drawCards(2); addAlert(-3); gainBlock(3); } },
   alertgrade:  { id: 'alertgrade',  name: '告警分级',     type: 'defense', cost: 1, desc: '获得 6 点护盾；若告警 ≥5，再获得 4 点护盾。', play: function () { gainBlock(6); if ((state.alert || 0) >= 5) gainBlock(4); } },
-  allalert:    { id: 'allalert',    name: '全量告警',     type: 'attack',  cost: 1, desc: '造成 max(4, 告警×2) 点压制，然后告警清零。', play: function () { const d = Math.max(4, (state.alert || 0) * 2); state.alert = 0; log('告警清零。'); dealDamage(d); } },
+  allalert:    { id: 'allalert',    name: '全量告警',     type: 'attack',  cost: 1, desc: '消耗全部告警：每 1 点告警造成 2 点压制（至少 4 点）；随后告警清零。', play: function () { const alertBefore = state.alert || 0; const d = Math.max(4, alertBefore * 2); dealDamage(d); state.alert = 0; log('全量告警：消耗 ' + alertBefore + ' 点告警，告警已清零。'); } },
   stormeye:    { id: 'stormeye',    name: '风暴眼',       type: 'skill',   cost: 2, desc: '告警清零，抽 2 张牌，获得 6 点护盾。', play: function () { state.alert = 0; log('告警清零。'); drawCards(2); gainBlock(6); } },
 
   /* —— 纵深防御 / 基线加固（fort） —— */
@@ -1079,7 +1097,7 @@ const CARDS = {
   overload:       { id: 'overload',       name: '过载',       type: 'skill', cost: 0, desc: '本回合算力 +2；回合结束时失去 2 点完整性。', play: function () { state.energy += 2; state.endTurnLoss = (state.endTurnLoss || 0) + 2; log('过载：本回合算力 +2，回合结束时将失去 2 点完整性。'); } },
   overclock:      { id: 'overclock',      name: '机柜超频',   type: 'skill', cost: 1, desc: '本回合算力 +1，抽 1 张牌。', play: function () { state.energy += 1; drawCards(1); } },
   caffeine:       { id: 'caffeine',       name: '咖啡因耐受', type: 'skill', cost: 0, desc: '抽 2 张牌，失去 3 点完整性。', play: function () { drawCards(2); state.hp = Math.max(0, state.hp - 3); log('咖啡因耐受：失去 3 点完整性。'); sound('hurt'); fx('hurt', 3); } },
-  powerredundant: { id: 'powerredundant', name: '电源冗余',   type: 'skill', cost: 1, desc: '本回合算力 +1；若你本回合已打出 3 张以上牌，抽 1 张牌。', play: function () { state.energy += 1; if ((state.cardsPlayedThisTurn || 0) >= 3) drawCards(1); } },
+  powerredundant: { id: 'powerredundant', name: '电源冗余',   type: 'skill', cost: 1, desc: '本回合算力 +1；若你本回合已打出至少 3 张牌（含这张），抽 1 张牌。', play: function () { state.energy += 1; if ((state.cardsPlayedThisTurn || 0) + 1 >= 3) drawCards(1); } },
   superclock:     { id: 'superclock',     name: '超频',       type: 'skill', cost: 2, desc: '本回合下一张牌费用 -2，抽 2 张牌。', play: function () { state.nextDiscount = { amount: 2, kind: 'all' }; drawCards(2); } },
   allnighter:     { id: 'allnighter',     name: '通宵达旦',   type: 'attack', cost: 3, desc: '本回合每打出 1 张牌（包括这张），对所有敌人造成 2 点压制。', play: function () { state.turnAllDamage = (state.turnAllDamage || 0) + 2; } },
 
@@ -1252,7 +1270,7 @@ const UPGRADES = {
   denoise:     { desc: '抽 1 张牌，告警 -3。', play: function () { drawCards(1); addAlert(-3); } },
   triage:      { desc: '抽 2 张牌，告警 -4，获得 4 点护盾。', play: function () { drawCards(2); addAlert(-4); gainBlock(4); } },
   alertgrade:  { desc: '获得 8 点护盾；若告警 ≥5，再获得 5 点护盾。', play: function () { gainBlock(8); if ((state.alert || 0) >= 5) gainBlock(5); } },
-  allalert:    { desc: '造成 max(6, 告警×3) 点压制，然后告警清零。', play: function () { const d = Math.max(6, (state.alert || 0) * 3); state.alert = 0; log('告警清零。'); dealDamage(d); } },
+  allalert:    { desc: '消耗全部告警：每 1 点告警造成 3 点压制（至少 6 点）；随后告警清零。', play: function () { const alertBefore = state.alert || 0; const d = Math.max(6, alertBefore * 3); dealDamage(d); state.alert = 0; log('全量告警：消耗 ' + alertBefore + ' 点告警，告警已清零。'); } },
   stormeye:    { desc: '告警清零，抽 3 张牌，获得 8 点护盾。', play: function () { state.alert = 0; log('告警清零。'); drawCards(3); gainBlock(8); } },
 
   /* —— 新卡：纵深防御 —— */
@@ -1284,7 +1302,7 @@ const UPGRADES = {
   overload:       { desc: '本回合算力 +2；回合结束时失去 1 点完整性。', play: function () { state.energy += 2; state.endTurnLoss = (state.endTurnLoss || 0) + 1; log('过载：本回合算力 +2，回合结束时将失去 1 点完整性。'); } },
   overclock:      { cost: 0 },
   caffeine:       { desc: '抽 2 张牌，失去 1 点完整性。', play: function () { drawCards(2); state.hp = Math.max(0, state.hp - 1); log('咖啡因耐受：失去 1 点完整性。'); sound('hurt'); fx('hurt', 1); } },
-  powerredundant: { desc: '本回合算力 +2；若你本回合已打出 3 张以上牌，抽 1 张牌。', play: function () { state.energy += 2; if ((state.cardsPlayedThisTurn || 0) >= 3) drawCards(1); } },
+  powerredundant: { desc: '本回合算力 +2；若你本回合已打出至少 3 张牌（含这张），抽 1 张牌。', play: function () { state.energy += 2; if ((state.cardsPlayedThisTurn || 0) + 1 >= 3) drawCards(1); } },
   superclock:     { cost: 1 },
   allnighter:     { desc: '本回合每打出 1 张牌（包括这张），对所有敌人造成 3 点压制。', play: function () { state.turnAllDamage = (state.turnAllDamage || 0) + 3; } },
 
@@ -4246,6 +4264,17 @@ function render() {
   const sb = $('soundBtn');
   if (sb) sb.textContent = '声音:' + (Sound.enabled ? '开' : '关');
 
+  const envBanner = $('envBanner');
+  if (envBanner) {
+    if (state.env) {
+      envBanner.classList.remove('hidden');
+      envBanner.innerHTML = '<span class="env-banner-label">值班环境</span><b class="env-banner-name">' + escapeHtml(envInfo.name) + '</b><span class="env-banner-desc">' + escapeHtml(envInfo.desc) + '</span>';
+    } else {
+      envBanner.classList.add('hidden');
+      envBanner.innerHTML = '';
+    }
+  }
+
   /* HUD */
   const hpPct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
   const hpColor = hpPct > 50
@@ -4271,6 +4300,20 @@ function render() {
       }).join('')
     : '<span class="relic-chip empty">暂无设备</span>';
 
+  const tempChips = [];
+  if (state.phase === 'player') {
+    if ((state.attackBonus || 0) > 0) tempChips.push('<span class="temp-chip" title="仅本回合有效；结束回合后清零">压制伤害 +' + state.attackBonus + '</span>');
+    if (state.nextDiscount) {
+      const nd = state.nextDiscount;
+      tempChips.push('<span class="temp-chip discount" title="仅本回合有效；结束回合后失效">下一张' + (nd.kind === 'partner' ? '伙伴牌' : '牌') + '费用 -' + nd.amount + '</span>');
+    }
+    if ((state.turnAllDamage || 0) > 0) tempChips.push('<span class="temp-chip" title="仅本回合有效；结束回合后清零">每出 1 张牌，全体敌人 -' + state.turnAllDamage + '</span>');
+    if (state.retainHalf) tempChips.push('<span class="temp-chip" title="本回合结束时结算一次">结束若护盾≥15，留一半</span>');
+    if ((state.endTurnLoss || 0) > 0) tempChips.push('<span class="temp-chip bad" title="本回合结束时结算一次">结束失去 ' + state.endTurnLoss + ' 完整性</span>');
+    if ((state.cardsPlayedThisTurn || 0) > 0) tempChips.push('<span class="temp-chip dim">本回合已出牌 ' + state.cardsPlayedThisTurn + '</span>');
+  }
+  const tempHtml = tempChips.length ? '<div class="temp-effects"><span class="temp-title">本回合生效 · 结束清零</span>' + tempChips.join('') + '</div>' : '';
+
   $('hud').innerHTML =
     '<div class="hero-art">' + heroArt() + '</div>' +
     '<div class="stat hp">' +
@@ -4293,7 +4336,7 @@ function render() {
       '<div class="stat-top"><span class="label">预算</span></div>' +
       '<div class="budget-val">' + (state.budget || 0) + '</div>' +
     '</div>' +
-    '<div class="relics">' + relicChips + '</div>';
+    '<div class="relics">' + relicChips + '</div>' + tempHtml;
 
   /* 伙伴栏 */
   const pb = $('partnerBar');
@@ -4436,11 +4479,14 @@ function render() {
       const eCost = effectiveCardCost(c);
       const discounted = eCost < c.cost;
       const disabled = eCost > state.energy || state.phase !== 'player';
+      const descText = c.id === 'allalert'
+        ? '消耗全部告警（当前 ' + alertVal + ' 点）：造成 ' + Math.max(c.upgraded ? 6 : 4, alertVal * (c.upgraded ? 3 : 2)) + ' 点压制；随后告警清零。'
+        : c.desc;
       return '<div class="card ' + c.type + (disabled ? ' disabled' : '') + (discounted ? ' discounted' : '') + '" data-card-index="' + i + '" onpointerdown="startCardDrag(event, ' + i + ')" title="点击出牌；拖到敌人身上攻击它">' +
         '<div class="cost' + (discounted ? ' disc' : '') + '">' + eCost + '</div>' +
         '<div class="name' + (c.upgraded ? ' up' : '') + '">' + escapeHtml(c.name) + '</div>' +
         '<div class="type">' + typeLabel(c.type) + (c.exhaust ? ' · 消耗' : '') + '</div>' +
-        '<div class="desc">' + escapeHtml(c.desc) + '</div>' +
+        '<div class="desc">' + escapeHtml(descText) + '</div>' +
         (c.flavor ? '<div class="flavor">' + escapeHtml(c.flavor) + '</div>' : '') +
       '</div>';
     }).join('');
@@ -4613,6 +4659,8 @@ function renderOverlay() {
             '<div><b>预算</b>：不会自动发放——每进一次采购柜，向大老板打报告申请经费，批多少看心情（经常被砍），用来买卡、遗物和补给。</div>' +
             '<div><b>应急工具</b>：采购柜出售一次性工具；战斗中在工具栏点击使用，不占算力，用后消失。</div>' +
             '<div><b>告警</b>：每回合 +1；每 3 点让敌人伤害 +1，到 10 触发 <b>误报风暴</b>（受 6 点伤害并清零）。</div>' +
+            '<div><b>全量告警</b>：消耗 HUD 上的<b>当前告警</b>来打伤害：每 1 点告警换 2 点压制（至少 4 点），然后告警清零；告警越高，这张牌越值。</div>' +
+            '<div><b>本回合</b>：写有「本回合」的效果只在当前玩家回合有效，结束回合后清零；HUD 下方会显示当前「本回合生效」的临时效果。</div>' +
             '<div>无尽模式，自动存档，关掉页面也能接着值班。</div>' +
           '</div>' +
         '</details>' +
