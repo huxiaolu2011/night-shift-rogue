@@ -55,6 +55,15 @@
   .block-val { font-size: 18px; font-weight: 700; color: #58a6ff; height: 20px; line-height: 20px; }
   .stat-alert .bar { width: 120px; }
   .stat-alert .label { color: #ffa657; }
+  .stat.hp .num, .stat-energy .num, .stat-alert .num { font-size: 15px; font-weight: 800; }
+  .stat.hp .label, .stat-energy .label, .stat-alert .label { color: #c9d6e3; font-weight: 700; }
+  .stat-block { opacity: .86; }
+  .stat-budget { opacity: .74; }
+  .relics { opacity: .84; }
+  .stat-block:hover, .stat-budget:hover, .relics:hover { opacity: 1; }
+  .alert-warn { margin-top: 2px; color: #ff7b72; font-size: 10px; font-weight: 700; letter-spacing: .5px; animation: alertPulse 1.3s ease-in-out infinite; }
+  @keyframes alertPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { .alert-warn { animation: none; } }
   .relics { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .relic-chip { font-size: 11px; padding: 3px 8px; border-radius: 99px; border: 1px solid #3a4a60; color: #9db4cc; background: #131c28; cursor: help; }
   .relic-chip.empty { opacity: .45; border-style: dashed; }
@@ -128,6 +137,29 @@
   .status-other-btn:hover { border-color: #58a6ff; }
   .status-close-row { margin-top: 16px; display: flex; justify-content: flex-end; }
   @media (min-width: 760px) { #statusModal { align-items: center; } }
+  .term { display: inline; padding: 0 1px; margin: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; text-decoration: underline dotted #58a6ff; text-underline-offset: 2px; cursor: help; }
+  .term:hover { color: #79c0ff; }
+  #introModal { position: fixed; inset: 0; z-index: 75; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4,8,13,.86); }
+  #introModal.hidden { display: none; }
+  .intro-card { width: min(520px, 100%); background: linear-gradient(180deg, #152639, #0d1724); border: 1px solid #3d5578; border-radius: 16px; box-shadow: 0 24px 70px rgba(0,0,0,.7); padding: 22px; }
+  .intro-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: #7b8a9c; letter-spacing: 1px; }
+  .intro-score { color: #ffd479; }
+  .intro-title { margin: 14px 0 8px; font-size: 23px; line-height: 1.3; color: #e6edf3; }
+  .intro-text { font-size: 14px; line-height: 1.8; color: #c9d6e3; }
+  .intro-text b { color: #ffd479; }
+  .intro-tip { margin-top: 12px; padding: 8px 10px; font-size: 12px; line-height: 1.6; color: #9db4cc; border-left: 2px solid #58a6ff; background: #0d1926; border-radius: 0 6px 6px 0; }
+  .intro-dots { display: flex; gap: 6px; margin-top: 16px; }
+  .intro-dot { width: 8px; height: 8px; border-radius: 50%; background: #26384c; }
+  .intro-dot.active { background: #58a6ff; }
+  .intro-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .intro-actions .skip { margin-right: auto; }
+  .intro-actions .btn { min-width: 88px; }
+  @media (max-width: 720px) {
+    #introModal { align-items: flex-end; padding: 12px; }
+    .intro-card { padding: 18px; border-radius: 14px; }
+    .intro-title { font-size: 20px; }
+    .intro-text { font-size: 13.5px; }
+  }
 
   #logPanel {
     flex: 1; min-height: 48px; overflow-y: auto;
@@ -734,7 +766,7 @@
     .intent { font-size: 12px; margin-top: 6px; }
     .intent-tgt { font-size: 11px; }
     .status-chip { font-size: 10px; padding: 1px 6px; }
-    .status-chip.clickable { padding: 3px 8px; min-height: 26px; }
+    .status-chip.clickable { display: inline-flex; align-items: center; padding: 6px 10px; min-height: 44px; }
     #logPanel { max-height: 74px; font-size: 11.5px; padding: 6px 9px; }
     #bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px; grid-template-rows: auto auto; align-items: stretch; gap: 5px 4px; padding: 6px 8px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(10,15,22,.94), #0a0f16 30%); border-top: 1px solid #1f2e40; backdrop-filter: blur(4px); }
     #hand { grid-column: 2; grid-row: 1; min-width: 0; min-height: 0; padding: 8px 4px 4px; gap: 7px; }
@@ -789,6 +821,8 @@
     .briefing summary em { flex-basis: 100%; font-size: 9px; }
     .briefing .rules { font-size: 11.5px; padding: 0 12px 12px; }
     .start-panel .fine { font-size: 9.5px; line-height: 1.6; }
+    .btn, .icon-btn, .tool-chip, .infra-node, .meta-tab, .meta-filter-btn { min-height: 44px; }
+    .card .desc, .enemy-tag, .intent, .status-sheet-rule, .status-sheet-timing, .intro-text, .reward-desc, .shop-desc, .meta-desc { overflow-wrap: anywhere; word-break: break-word; }
   }
 
   /* 横屏手机 / 矮窗口：底部手牌回到正常文档流并允许整页滚动 */
@@ -835,6 +869,7 @@
 
   <div id="overlay" class="hidden"></div>
   <div id="statusModal" class="hidden" onclick="closeStatusDetail()"></div>
+  <div id="introModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="introTitle"></div>
   <div id="flash"></div>
   <div id="fxLayer"></div>
 </div>
@@ -1104,10 +1139,10 @@ const CARDS = {
   staff_ir: { id: 'staff_ir', name: '应急响应员', type: 'person', cost: 1, desc: '上线值守人员：若你已有管控制度，获得 4 点护盾；此后每回合开始造成 2 点压制。', play: function () { if (state.policies && state.policies.length) { gainBlock(4); log('协同：应急响应员按管控制度执行，获得 4 点护盾。'); } summonCompanion('responder'); } },
   sys_siem: { id: 'sys_siem', name: 'SIEM 关联平台', type: 'system', cost: 2, desc: '上线：进入系统区。你每上线一张管控制度或值守人员，若本回合尚未触发，抽 1 张牌。', play: function () { state.systems.push('sys_siem'); log('上线安全系统「SIEM 关联平台」。'); } },
   sys_edr: { id: 'sys_edr', name: 'EDR 控制台', type: 'system', cost: 1, desc: '上线：进入系统区。你每上线一名值守人员，获得 3 点护盾。', play: function () { state.systems.push('sys_edr'); log('上线安全系统「EDR 控制台」。'); } },
-  sys_backup: { id: 'sys_backup', name: '备份校验系统', type: 'system', cost: 1, desc: '上线：进入系统区。每回合开始时，若你已有管控制度，获得 4 点护盾并抽 1 张牌。', play: function () { state.systems.push('sys_backup'); log('上线安全系统「备份校验系统」。'); } },
+  sys_backup: { id: 'sys_backup', name: '备份校验系统', type: 'system', cost: 1, desc: '上线：进入系统区。每回合开始时，若你已有管控制度，获得 3 点护盾。', play: function () { state.systems.push('sys_backup'); log('上线安全系统「备份校验系统」。'); } },
   pol_monitor: { id: 'pol_monitor', name: '持续监测制度', type: 'policy', cost: 1, desc: '上线：进入制度区。每回合首次部署基础设施时，抽 1 张牌。', play: function () { state.policies.push('pol_monitor'); log('上线管控制度「持续监测制度」。'); } },
-  pol_leastpriv: { id: 'pol_leastpriv', name: '最小权限制度', type: 'policy', cost: 1, desc: '上线：进入制度区。每回合你的第一张牌费用 -1。', play: function () { state.policies.push('pol_leastpriv'); log('上线管控制度「最小权限制度」。'); } },
-  pol_zerotrust: { id: 'pol_zerotrust', name: '零信任访问制度', type: 'policy', cost: 2, desc: '上线：进入制度区；获得 4 点护盾。每回合开始获得 2 点护盾；若你已有安全系统，改为 4 点并抽 1 张牌。', play: function () { state.policies.push('pol_zerotrust'); log('上线管控制度「零信任访问制度」。'); gainBlock(4); } },
+  pol_leastpriv: { id: 'pol_leastpriv', name: '最小权限制度', type: 'policy', cost: 2, desc: '上线：进入制度区。每回合你的第一张牌费用 -1。', play: function () { state.policies.push('pol_leastpriv'); log('上线管控制度「最小权限制度」。'); } },
+  pol_zerotrust: { id: 'pol_zerotrust', name: '零信任访问制度', type: 'policy', cost: 2, desc: '上线：进入制度区；获得 4 点护盾。每回合开始获得 2 点护盾；若你已有安全系统，改为 3 点。', play: function () { state.policies.push('pol_zerotrust'); log('上线管控制度「零信任访问制度」。'); gainBlock(4); } },
 
   /* —— 奖励池（旧） —— */
   sast:        { id: 'sast',        name: '代码扫描 SAST', type: 'attack',  cost: 1, desc: '造成 6 点压制，抽 1 张牌。', play: function () { dealDamage(6); drawCards(1); } },
@@ -2251,7 +2286,8 @@ function defaultMeta() {
     seenRelics: {},
     upgrades: {},
     runs: 0,
-    totalScore: 0
+    totalScore: 0,
+    introSeen: false
   };
 }
 function loadMeta() {
@@ -2266,6 +2302,7 @@ function loadMeta() {
   m.upgrades = m.upgrades && typeof m.upgrades === 'object' ? m.upgrades : {};
   m.runs = m.runs || 0;
   m.totalScore = m.totalScore || 0;
+  m.introSeen = !!m.introSeen;
   DEFAULT_UNLOCKED_CARDS.forEach(function (id) { m.cards[id] = true; });
   DEFAULT_UNLOCKED_RELICS.forEach(function (id) { m.relics[id] = true; });
   return m;
@@ -3280,26 +3317,26 @@ const MAP_CHAPTER_ROWS = 10;
 const MAP_TEMPLATES = [
   [
     ['normal', 'normal', 'normal'],
-    ['normal', 'normal', 'event'],
-    ['trim', 'trim', 'normal'],
+    ['normal', 'normal', 'normal'],
+    ['normal', 'normal', 'normal'],
     ['elite', 'normal', 'normal'],
-    ['shop', 'shop', 'normal'],
-    ['normal', 'event', 'event'],
-    ['campfire', 'campfire', 'normal'],
-    ['trim', 'trim', 'normal'],
-    ['campfire', 'campfire', 'normal'],
+    ['shop', 'normal', 'normal'],
+    ['normal', 'normal', 'event'],
+    ['normal', 'normal', 'normal'],
+    ['trim', 'normal', 'normal'],
+    ['campfire', 'normal', 'normal'],
     ['boss']
   ],
   [
     ['normal', 'normal', 'normal'],
-    ['normal', 'normal', 'event'],
-    ['trim', 'trim', 'normal'],
+    ['normal', 'normal', 'normal'],
+    ['normal', 'normal', 'normal'],
     ['elite', 'normal', 'normal'],
-    ['shop', 'shop', 'normal'],
-    ['normal', 'event', 'event'],
-    ['campfire', 'campfire', 'normal'],
-    ['trim', 'trim', 'normal'],
-    ['campfire', 'campfire', 'normal'],
+    ['shop', 'normal', 'normal'],
+    ['normal', 'normal', 'event'],
+    ['normal', 'normal', 'normal'],
+    ['trim', 'normal', 'normal'],
+    ['campfire', 'normal', 'normal'],
     ['boss']
   ]
 ];
@@ -3607,15 +3644,13 @@ function startPlayerTurn() {
   if (env.turnDraw) drawCards(env.turnDraw);
   if (hasRelic('kpi') && state.block >= 10) drawCards(1);
   if (state.systems.indexOf('sys_backup') !== -1 && state.policies.length > 0) {
-    gainBlock(4, true);
-    drawCards(1);
-    log('协同：备份校验系统读取管控制度，获得 4 点护盾并抽 1 张牌。');
+    gainBlock(3, true);
+    log('协同：备份校验系统读取管控制度，获得 3 点护盾。');
   }
   if (state.policies.indexOf('pol_zerotrust') !== -1) {
-    const ztAmount = state.systems.length > 0 ? 4 : 2;
+    const ztAmount = state.systems.length > 0 ? 3 : 2;
     gainBlock(ztAmount, true);
-    if (state.systems.length > 0) drawCards(1);
-    log('管控制度「零信任访问制度」：获得 ' + ztAmount + ' 点护盾' + (state.systems.length > 0 ? '并抽 1 张牌' : '') + '。');
+    log('管控制度「零信任访问制度」：获得 ' + ztAmount + ' 点护盾。');
   }
   state.phase = 'player';
   sound('turn');
@@ -4649,13 +4684,14 @@ function render() {
       '<div class="stat-top"><span class="label">算力</span><span class="num">' + state.energy + '</span></div>' +
       '<div class="dots">' + dots + '</div>' +
     '</div>' +
-    '<div class="stat">' +
+    '<div class="stat stat-block">' +
       '<div class="stat-top"><span class="label">护盾</span></div>' +
       '<div class="block-val">' + state.block + '</div>' +
     '</div>' +
     '<div class="stat stat-alert" title="敌人每次行动会累积告警。每 3 点告警使敌人伤害 +1；告警到 10 触发误报风暴：受到 ' + ALERT_STORM_DMG + ' 点伤害并清零。">' +
       '<div class="stat-top"><span class="label">告警</span><span class="num">' + alertVal + '/' + ALERT_MAX + '</span></div>' +
       '<div class="bar alert-bar"><i style="width:' + alertPct + '%; background:' + alertColor + '"></i></div>' +
+      (alertVal >= 7 ? '<div class="alert-warn">⚠ 告警即将溢出</div>' : '') +
     '</div>' +
     '<div class="stat stat-budget" title="局内货币。在采购柜向大老板申请经费；用来买东西，经常被克扣。">' +
       '<div class="stat-top"><span class="label">预算</span></div>' +
@@ -4859,7 +4895,7 @@ function render() {
         '<div class="cost' + (discounted ? ' disc' : '') + '">' + eCost + '</div>' +
         '<div class="name' + (c.upgraded ? ' up' : '') + '">' + escapeHtml(c.name) + '</div>' +
         '<div class="type">' + typeLabel(c.type) + (c.exhaust ? ' · 消耗' : '') + '</div>' +
-        '<div class="desc">' + escapeHtml(descText) + '</div>' +
+        '<div class="desc">' + linkTerms(descText) + '</div>' +
         (c.flavor ? '<div class="flavor">' + escapeHtml(c.flavor) + '</div>' : '') +
       '</div>';
     }).join('');
@@ -4964,6 +5000,100 @@ function openStatusDetail(enemyIndex, kind, affixIndex) {
     const focusEl = document.querySelector('#statusModal .status-close');
     if (focusEl && focusEl.focus) focusEl.focus();
   } catch (err) { /* ignore */ }
+}
+
+const INTRO_STEPS = [
+  {
+    title: '先照看系统完整性',
+    body: '<b>系统完整性</b>是你的血量，归零就下班。数字和绿条在战斗 HUD 的第一项。',
+    tip: '先看血量，再看算力和告警。'
+  },
+  {
+    title: '算力要靠机房节点',
+    body: '每回合有 <b>1 点基础算力</b>和 <b>4 张手牌</b>。每回合最多部署 1 张基建牌；点<b>机房区</b>可用节点可产出算力。',
+    tip: '出牌会自动占用节点。没打出的手牌回合结束弃掉；起手保底 1 张基建牌。'
+  },
+  {
+    title: '别让告警堆到 10',
+    body: '敌人行动后累积<b>告警</b>：每 3 点让敌人伤害 +1；到 <b>10</b> 会触发「误报风暴」，你受 6 点伤害并清零。',
+    tip: '告警到 7 会变红提醒，用降噪或全量告警及时处理。'
+  },
+  {
+    title: '轻点出牌，拖拽选目标',
+    body: '轻点手牌会打当前目标；把牌拖到敌人身上改打它。把带护盾的牌拖到伙伴身上，可以给它加盾。',
+    tip: '敌人意图和状态标签可以点开看说明；卡面里带虚线的词条也能点。'
+  }
+];
+let introStep = 0;
+function renderIntro() {
+  const modal = $('introModal');
+  if (!modal) return;
+  const step = INTRO_STEPS[introStep] || INTRO_STEPS[0];
+  let dots = '';
+  for (let i = 0; i < INTRO_STEPS.length; i++) dots += '<span class="intro-dot' + (i === introStep ? ' active' : '') + '"></span>';
+  modal.innerHTML = '<div class="intro-card" role="document">' +
+    '<div class="intro-top"><span>新手上岗引导</span><span class="intro-score">' + (introStep + 1) + ' / ' + INTRO_STEPS.length + '</span></div>' +
+    '<h2 id="introTitle" class="intro-title">' + step.title + '</h2>' +
+    '<div class="intro-text">' + step.body + '</div>' +
+    '<div class="intro-tip">' + step.tip + '</div>' +
+    '<div class="intro-dots">' + dots + '</div>' +
+    '<div class="intro-actions">' +
+      '<button type="button" class="btn ghost small skip" onclick="closeIntro()">跳过</button>' +
+      (introStep > 0 ? '<button type="button" class="btn secondary" onclick="introPrev()">上一步</button>' : '') +
+      '<button type="button" class="btn primary intro-next" onclick="introNext()">' + (introStep === INTRO_STEPS.length - 1 ? '开始值班' : '下一步') + '</button>' +
+    '</div>' +
+  '</div>';
+  modal.classList.remove('hidden');
+  try { const b = document.querySelector('.intro-next'); if (b && b.focus) b.focus(); } catch (err) { /* ignore */ }
+}
+function startIntro() {
+  introStep = 0;
+  renderIntro();
+}
+function introNext() {
+  if (introStep < INTRO_STEPS.length - 1) { introStep++; renderIntro(); }
+  else closeIntro();
+}
+function introPrev() {
+  if (introStep > 0) { introStep--; renderIntro(); }
+}
+function closeIntro() {
+  const modal = $('introModal');
+  if (modal) { modal.classList.add('hidden'); modal.innerHTML = ''; }
+  if (meta) { meta.introSeen = true; saveMeta(); }
+}
+
+const TERM_DEFS = {
+  '本回合': '效果只持续到当前玩家回合结束，之后清零；HUD 下方会列出本回合生效的临时效果。',
+  '压制': '对敌人造成的伤害。卡面写多少就造成多少；易伤、本回合加成等会影响最终数值。',
+  '易伤': '受到的压制伤害 ×1.5，向下取整；敌方每次行动后减少 1 回合。',
+  '隔离': '下一次攻击的伤害归零，但不能叠加；敌人仍会执行招式中的其它效果。',
+  '告警': '敌人每次行动后累积。每 3 点使敌人伤害 +1；到 10 会触发误报风暴，受 6 点伤害并清零。',
+  '算力': '当前可用算力 = 每回合基础算力 + 已占用机房节点提供的算力；未用完清零。',
+  '护盾': '抵消敌人造成的伤害；除非有保留效果，否则回合开始时会清空。',
+  '协同': '值守人员、安全系统、管控制度与机房节点之间的触发加成。',
+  '攻击链': '同链每个其他存活敌人使该敌人伤害 +2；只在同链敌人同时存活时生效。'
+};
+const TERM_KEYS = Object.keys(TERM_DEFS).sort(function (a, b) { return b.length - a.length; });
+const TERM_RE = new RegExp(TERM_KEYS.join('|'), 'g');
+function linkTerms(text) {
+  return escapeHtml(text).replace(TERM_RE, function (m) {
+    const d = escapeHtml(TERM_DEFS[m]);
+    return '<button type="button" class="term" data-term="' + m + '" title="' + d + '" aria-label="' + escapeHtml(m + '：' + TERM_DEFS[m] + '，点击查看解释') + '" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();showTerm(this.dataset.term)">' + m + '</button>';
+  });
+}
+function showTerm(term) {
+  const d = TERM_DEFS[term];
+  const modal = $('statusModal');
+  if (!d || !modal) return;
+  modal.innerHTML = '<div class="status-sheet" role="dialog" aria-modal="true" aria-labelledby="statusDetailTitle" onclick="event.stopPropagation()">' +
+    '<div class="status-sheet-head"><span class="status-sheet-kicker">词条解释</span></div>' +
+    '<h3 id="statusDetailTitle" class="status-sheet-title">' + escapeHtml(term) + '</h3>' +
+    '<div class="status-sheet-rule">' + escapeHtml(d) + '</div>' +
+    '<div class="status-close-row"><button type="button" class="btn secondary status-close" onclick="closeStatusDetail()">知道了</button></div>' +
+  '</div>';
+  modal.classList.remove('hidden');
+  try { const b = document.querySelector('#statusModal .status-close'); if (b && b.focus) b.focus(); } catch (err) { /* ignore */ }
 }
 
 function renderOverlay() {
@@ -5098,6 +5228,7 @@ function renderOverlay() {
         '<div class="start-controls">' + ascHtml +
           '<div class="start-actions">' +
             '<button class="btn secondary meta-cta" onclick="openMeta(\'cards\')"><span>卡牌图鉴与局外养成</span><b>加班费 ' + (meta ? meta.points : 0) + '</b></button>' +
+            '<button class="btn ghost small" onclick="startIntro()">看新手引导</button>' +
           '</div>' +
         '</div>' +
         '<details class="briefing">' +
@@ -5177,7 +5308,7 @@ function renderOverlay() {
         '<div class="cost">' + c.cost + '</div>' +
         '<div class="name' + (c.upgraded ? ' up' : '') + '">' + escapeHtml(c.name) + '</div>' +
         '<div class="type">' + typeLabel(c.type) + (c.upgraded ? ' · 已强化' : '') + (c.exhaust ? ' · 消耗' : '') + (state.trimSelected === i ? ' · 已选中' : '') + '</div>' +
-        '<div class="desc">' + escapeHtml(c.desc) + '</div>' +
+        '<div class="desc">' + linkTerms(c.desc) + '</div>' +
         (c.flavor ? '<div class="flavor">' + escapeHtml(c.flavor) + '</div>' : '') +
         upLine +
       '</div>';
@@ -5233,7 +5364,7 @@ function renderOverlay() {
           ' <span class="rarity-badge ' + rar.cls + '">' + rar.name + '</span>' +
           (archName ? ' <span class="arch-tag">' + archName + '</span>' : '') + '</div>' +
         '<div class="reward-name">' + escapeHtml(c.name) + '</div>' +
-        '<div class="reward-desc">' + escapeHtml(c.desc) + '</div>' +
+        '<div class="reward-desc">' + linkTerms(c.desc) + '</div>' +
         (c.flavor ? '<div class="reward-flavor">' + escapeHtml(c.flavor) + '</div>' : '') +
       '</div>';
     }).join('');
@@ -5285,7 +5416,7 @@ function renderOverlay() {
       return '<div class="shop-item' + (item.sold ? ' sold' : '') + '">' +
         '<div class="shop-kicker">' + escapeHtml(kicker) + '</div>' +
         '<div class="shop-name">' + escapeHtml(title) + '</div>' +
-        '<div class="shop-desc">' + escapeHtml(desc) + '</div>' +
+        '<div class="shop-desc">' + linkTerms(desc) + '</div>' +
         (flavor ? '<div class="shop-flavor">' + escapeHtml(flavor) + '</div>' : '') +
         (item.sold
           ? '<span class="shop-sold">已售出</span>'
@@ -5320,7 +5451,7 @@ function renderOverlay() {
           '<div class="cost">' + c.cost + '</div>' +
           '<div class="name' + (c.upgraded ? ' up' : '') + '">' + escapeHtml(c.name) + '</div>' +
           '<div class="type">' + typeLabel(c.type) + (c.upgraded ? ' · 已强化' : '') + (c.exhaust ? ' · 消耗' : '') + '</div>' +
-          '<div class="desc">' + escapeHtml(c.desc) + '</div>' +
+          '<div class="desc">' + linkTerms(c.desc) + '</div>' +
           (c.flavor ? '<div class="flavor">' + escapeHtml(c.flavor) + '</div>' : '') +
         '</div>';
       }).join('');
@@ -5408,7 +5539,7 @@ function renderMetaOverlay() {
           '<div class="meta-card-top"><span class="meta-cost">' + c.cost + '</span><span class="meta-type">' + typeLabel(c.type) + '</span><span class="rarity-badge ' + rar.cls + '">' + rar.name + '</span>' + badge + '</div>' +
           '<div class="meta-name">' + escapeHtml(c.name) + '</div>' +
           '<div class="meta-arch">' + (ARCH_INFO[c.arch] ? ARCH_INFO[c.arch].name : '') + '</div>' +
-          '<div class="meta-desc">' + escapeHtml(c.desc) + '</div>' +
+          '<div class="meta-desc">' + linkTerms(c.desc) + '</div>' +
           (c.flavor ? '<div class="meta-flavor">' + escapeHtml(c.flavor) + '</div>' : '') +
           (upDesc ? '<div class="meta-up">强化：' + escapeHtml(upDesc) + '</div>' : '') +
           (unlocked ? '' : '<button class="btn primary small" onclick="unlockCard(\'' + id + '\')"' + (points >= CARD_UNLOCK_COST ? '' : ' disabled') + '>解锁 · ' + CARD_UNLOCK_COST + ' 加班费</button>') +
@@ -5466,8 +5597,9 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   document.addEventListener('pointermove', onDragMove);
   document.addEventListener('pointerup', onDragEnd);
   document.addEventListener('pointercancel', onDragCancel);
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeStatusDetail(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeStatusDetail(); closeIntro(); } });
 }
+if (meta && !meta.introSeen) startIntro();
 </script>
 </body>
 </html>
