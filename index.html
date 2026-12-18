@@ -65,6 +65,7 @@
   .relics { opacity: .84; }
   .stat-block:hover, .stat-budget:hover, .relics:hover { opacity: 1; }
   .alert-warn { margin-top: 2px; color: #ff7b72; font-size: 10px; font-weight: 700; letter-spacing: .5px; animation: alertPulse 1.3s ease-in-out infinite; }
+  .alert-tier { margin-top: 2px; color: #ffd479; font-size: 10px; font-weight: 600; letter-spacing: .3px; white-space: nowrap; }
   @keyframes alertPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
   @media (prefers-reduced-motion: reduce) { .alert-warn { animation: none; } }
   .relics { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -1017,10 +1018,10 @@ const SOUND_KEY = 'night-shift-sound';
 const BEST_KEY = 'night-shift-best';
 const ALERT_MAX = 10;
 const ALERT_STORM_DMG = 6;
-const NORMAL_HP_MULT = 1.25;
-const NORMAL_DMG_MULT = 1.15;
-const ELITE_HP_MULT = 1.5;
-const ELITE_DMG_MULT = 1.25;
+const NORMAL_HP_MULT = 0.62;
+const NORMAL_DMG_MULT = 0.85;
+const ELITE_HP_MULT = 1.15;
+const ELITE_DMG_MULT = 1.05;
 const ELITE_AFFIX_COUNT = 2;
 
 /* ---------- 音效（Web Audio 合成，无外部文件） ---------- */
@@ -1178,17 +1179,17 @@ const RELICS = {
   siem:     { id: 'siem',     name: 'SIEM',       desc: '每回合开始多抽 1 张牌。' },
   edr:      { id: 'edr',      name: 'EDR',        desc: '每回合开始获得 3 点护盾。' },
   bastion:  { id: 'bastion',  name: '堡垒机',     desc: '每回合基础行动点 +1。' },
-  training: { id: 'training', name: '年度安全培训', desc: '每回合开始恢复 2 点生命。不考扣绩效。' },
+  training: { id: 'training', name: '年度安全培训', desc: '每回合开始获得 2 点护盾。不考扣绩效。' },
   honeypot: { id: 'honeypot', name: '蜜罐集群',   desc: '敌人每次攻击后受到 3 点反制伤害。' },
   vault:       { id: 'vault',       name: '密钥保险库',   desc: '获得时最大生命 +20。公司唯一的保险柜。' },
   patchbot:    { id: 'patchbot',    name: '自动补丁机',   desc: '每回合开始时若你没有护盾，获得 4 点护盾。补丁永远慢半拍，但总比没有强。' },
   intelfeed:   { id: 'intelfeed',   name: '威胁情报订阅', desc: '每回合开始时对威胁造成 2 点伤害。订阅了三十多个情报源，能用的没几个。' },
   energydrink: { id: 'energydrink', name: '自动贩卖机',     desc: '每场战斗的第一回合额外获得 2 点行动点。公司唯一福利：刷工牌掉一罐咖啡。' },
   bigscreen:   { id: 'bigscreen',   name: '态势大屏',     desc: '若威胁下回合要攻击，每回合开始时获得 3 点护盾。平时只给领导看。' },
-  offsite:     { id: 'offsite',     name: '容灾中心',     desc: '每场战斗开始时恢复 5 点生命。平时没人管，出事才想起它。' },
+  offsite:     { id: 'offsite',     name: '容灾中心',     desc: '每场战斗第一回合获得 8 点护盾。平时没人管，出事才想起它。' },
   soar:        { id: 'soar',        name: 'SOAR 编排平台', desc: '每回合开始时警戒 -1。出了事才想起来要编排。' },
   logbook:     { id: 'logbook',     name: '值班日志',     desc: '每回合结束时若你本回合打出 3 张以上牌，获得 5 点护盾。' },
-  huntplatform:{ id: 'huntplatform', name: '漏洞赏金平台', desc: '对处于易伤的敌人造成的伤害 +25%。' },
+  huntplatform:{ id: 'huntplatform', name: '漏洞赏金平台', desc: '对有漏洞层数的敌人，伤害再 +12%。' },
   hotline:     { id: 'hotline',     name: '安全热线',     desc: '每回合开始额外获得 1 点行动点。' },
   kpi:         { id: 'kpi',         name: 'KPI 看板',     desc: '每回合开始时若你有 10 点以上护盾，抽 1 张牌。' },
   zerodayfeed: { id: 'zerodayfeed', name: '0day 情报源',   desc: '每回合开始时对所有敌人造成 2 点伤害。' },
@@ -1224,7 +1225,7 @@ const COMPANIONS = {
   wafcloud: { id: 'wafcloud', name: 'WAF 云防护',    desc: '每回合开始对威胁造成 3 点伤害。会替你挨打。', effect: 'damage', value: 3, color: '#f0883e', hp: 24 },
   edr:      { id: 'edr',      name: 'EDR 探针',      desc: '敌人每次攻击后受到 4 点反制伤害。生命随层数成长。', effect: 'counter', value: 4, color: '#f85149', hp: 20 },
   honeynet: { id: 'honeynet', name: '蜜罐网络',      desc: '每回合开始对威胁造成 2 点伤害并获得 2 点护盾。会替你挨打。', effect: 'both', value: 2, color: '#d29922', hp: 24 },
-  soc:      { id: 'soc',      name: 'SOC 监控台',    desc: '每回合开始恢复 2 点生命，并降低 1 点警戒。', effect: 'heal', value: 2, color: '#d2a8ff' },
+  soc:      { id: 'soc',      name: 'SOC 监控台',    desc: '每回合开始恢复 1 点生命，并降低 1 点警戒。', effect: 'heal', value: 1, color: '#d2a8ff' },
   soc_analyst: { id: 'soc_analyst', name: 'SOC 值班员', desc: '每回合开始获得 2 点护盾。', effect: 'block', value: 2, color: '#d2a8ff' },
   responder: { id: 'responder', name: '应急响应员', desc: '每回合开始对威胁造成 2 点伤害。', effect: 'damage', value: 2, color: '#f0883e' },
   bastion:  { id: 'bastion',  name: '堡垒机',        desc: '每回合额外获得 1 点行动点。', effect: 'energy', value: 1, color: '#79c0ff' },
@@ -1234,11 +1235,11 @@ const COMPANIONS = {
 /* ---------- 卡牌 ---------- */
 const CARDS = {
   /* —— 初始卡组 —— */
-  ban:   { id: 'ban',   name: '临时封禁',   type: 'attack',  cost: 1, desc: '封禁来源 IP，造成 9 点伤害。', play: function () { dealDamage(9); } },
+  ban:   { id: 'ban',   name: '临时封禁',   type: 'attack',  cost: 1, desc: '封禁来源 IP，造成 10 点伤害。', play: function () { dealDamage(10); } },
   patch: { id: 'patch', name: '应急打补丁', type: 'defense', cost: 1, desc: '获得 9 点护盾。', play: function () { gainBlock(9); } },
-  audit: { id: 'audit', name: '日志审计',   type: 'skill',   cost: 0, desc: '抽 1 张牌，本回合伤害 +2。', play: function () { drawCards(1); state.attackBonus = (state.attackBonus || 0) + 2; log('本回合伤害 +2。'); } },
-  stopbl:{ id: 'stopbl',name: '先止血',     type: 'skill',   cost: 1, desc: '恢复 11 点生命。', play: function () { heal(11); } },
-  honey: { id: 'honey', name: '蜜罐部署',   type: 'defense', cost: 1, desc: '获得 5 点护盾，并造成 4 点伤害。', play: function () { gainBlock(5); dealDamage(4); } },
+  audit: { id: 'audit', name: '日志审计',   type: 'skill',   cost: 0, desc: '抽 1 张牌，目标漏洞 +1 层。', play: function () { drawCards(1); applyVuln(1); } },
+  stopbl:{ id: 'stopbl',name: '先止血',     type: 'skill',   cost: 1, exhaust: true, desc: '恢复 8 点生命。消耗。', play: function () { heal(8); } },
+  honey: { id: 'honey', name: '蜜罐部署',   type: 'defense', cost: 1, desc: '获得 5 点护盾，造成 5 点伤害，警戒 +1。', play: function () { gainBlock(5); dealDamage(5); addAlert(1); } },
 
   /* —— 机房：部署后提供每回合行动点 —— */
   node_local:     { id: 'node_local',     name: '本地机房',     type: 'infra', cost: 0, output: 1, desc: '打出去留在场上：每回合点它，+1 行动点。' },
@@ -1257,36 +1258,36 @@ const CARDS = {
 
   /* —— 奖励池（旧） —— */
   sast:        { id: 'sast',        name: '代码扫描 SAST', type: 'attack',  cost: 1, desc: '造成 6 点伤害，抽 1 张牌。', play: function () { dealDamage(6); drawCards(1); } },
-  pentest:     { id: 'pentest',     name: '渗透测试',      type: 'attack',  cost: 2, desc: '造成 15 点伤害。', play: function () { dealDamage(15); } },
+  pentest:     { id: 'pentest',     name: '渗透测试',      type: 'attack',  cost: 2, desc: '造成 12 点伤害，目标漏洞 +2 层。', play: function () { dealDamage(12); applyVuln(2); } },
   threatmodel: { id: 'threatmodel', name: '威胁建模 SDL',  type: 'defense', cost: 1, desc: '获得 8 点护盾；若威胁下回合意图为攻击，再获得 3 点护盾。', play: function () { gainBlock(8); if (enemyWillAttack()) gainBlock(3); } },
-  defensein:   { id: 'defensein',   name: '纵深防御',      type: 'defense', cost: 2, desc: '获得 15 点护盾。', play: function () { gainBlock(15); } },
+  defensein:   { id: 'defensein',   name: '纵深防御',      type: 'defense', cost: 2, desc: '获得 10 点护盾，防线 +2 层。', play: function () { gainBlock(10); addFort(2); } },
   leastpriv:   { id: 'leastpriv',   name: '最小权限',      type: 'skill',   cost: 1, desc: '使威胁虚弱 4 回合。', play: function () { applyWeak(4); } },
   mfa:         { id: 'mfa',         name: '强制 MFA',      type: 'defense', cost: 1, exhaust: true, desc: '获得 8 点护盾，抽 1 张牌。消耗。', play: function () { gainBlock(8); drawCards(1); } },
   sandbox:     { id: 'sandbox',     name: '沙箱隔离',      type: 'defense', cost: 1, desc: '获得 2 点护盾，使其虚弱 2 回合，抽 1 张牌。', play: function () { gainBlock(2); applyWeak(2); drawCards(1); } },
-  ir:          { id: 'ir',          name: '半夜救火',      type: 'skill',   cost: 2, desc: '恢复 18 点生命。', play: function () { heal(18); } },
-  waf:         { id: 'waf',         name: 'WAF 规则',      type: 'defense', cost: 1, desc: '获得 9 点护盾。', play: function () { gainBlock(9); } },
+  ir:          { id: 'ir',          name: '半夜救火',      type: 'skill',   cost: 2, exhaust: true, desc: '恢复 10 点生命，警戒 -2。消耗。', play: function () { heal(10); addAlert(-2); } },
+  waf:         { id: 'waf',         name: 'WAF 规则',      type: 'defense', cost: 1, desc: '获得 6 点护盾，目标漏洞 +1 层。', play: function () { gainBlock(6); applyVuln(1); } },
   zeroday:     { id: 'zeroday',     name: '0day 应急',     type: 'skill',   cost: 1, desc: '使目标的下一次攻击伤害归零（隔离，不叠加），抽 1 张牌。', play: function () { applyStun(1); drawCards(1); } },
-  siemcard:    { id: 'siemcard',    name: 'SIEM 关联分析', type: 'skill',   cost: 0, desc: '抽 2 张牌。', play: function () { drawCards(2); } },
-  keyrotate:   { id: 'keyrotate',   name: '密钥轮换',      type: 'skill',   cost: 1, desc: '恢复 5 点生命，获得 5 点护盾。', play: function () { heal(5); gainBlock(5); } },
+  siemcard:    { id: 'siemcard',    name: 'SIEM 关联分析', type: 'skill',   cost: 0, desc: '抽 2 张牌，警戒 +2。', play: function () { drawCards(2); addAlert(2); } },
+  keyrotate:   { id: 'keyrotate',   name: '密钥轮换',      type: 'skill',   cost: 1, exhaust: true, desc: '弃掉全部手牌，抽等量 +1 张。消耗。', play: function () { discardHandRedraw(); } },
   ratelimit:   { id: 'ratelimit',   name: '限流',          type: 'defense', cost: 1, desc: '获得 6 点护盾，使威胁虚弱 1 回合。', play: function () { gainBlock(6); applyWeak(1); } },
   honeynet:    { id: 'honeynet',    name: '蜜网诱捕',      type: 'attack',  cost: 2, desc: '造成 8 点伤害，获得 6 点护盾。', play: function () { dealDamage(8); gainBlock(6); } },
-  supplychain: { id: 'supplychain', name: '供应链审计',    type: 'defense', cost: 1, desc: '获得 4 点护盾，抽 2 张牌。', play: function () { gainBlock(4); drawCards(2); } },
-  redteam:     { id: 'redteam',     name: '红队对抗',      type: 'attack',  cost: 2, desc: '造成 14 点伤害。', play: function () { dealDamage(14); } },
-  trap:        { id: 'trap',        name: '蜜罐反制',      type: 'attack',  cost: 1, desc: '造成 9 点伤害。', play: function () { dealDamage(9); } },
-  autopatch:   { id: 'autopatch',   name: '重启试试',      type: 'skill',   cost: 1, desc: '恢复 5 点生命，获得 2 点护盾，抽 1 张牌。', play: function () { heal(5); gainBlock(2); drawCards(1); } },
-  zerotrust:   { id: 'zerotrust',   name: '零信任',        type: 'defense', cost: 2, desc: '获得 13 点护盾，抽 1 张牌。', play: function () { gainBlock(13); drawCards(1); } },
+  supplychain: { id: 'supplychain', name: '供应链审计',    type: 'defense', cost: 1, desc: '获得 4 点护盾，抽 2 张牌，警戒 +1。', play: function () { gainBlock(4); drawCards(2); addAlert(1); } },
+  redteam:     { id: 'redteam',     name: '红队对抗',      type: 'attack',  cost: 2, desc: '对所有敌人造成 8 点伤害，漏洞各 +1 层。', play: function () { dealDamageAll(8); applyVulnAll(1); } },
+  trap:        { id: 'trap',        name: '蜜罐反制',      type: 'attack',  cost: 1, desc: '造成 5 点伤害；若目标下回合要攻击，再造成 5 点，警戒 +1。', play: function () { const willAtk = enemyWillAttack(); dealDamage(5); if (willAtk && state.enemy && state.enemy.hp > 0) { dealDamage(5); addAlert(1); } } },
+  autopatch:   { id: 'autopatch',   name: '重启试试',      type: 'skill',   cost: 1, desc: '恢复 2 点生命，获得 4 点护盾，抽 1 张牌。', play: function () { heal(2); gainBlock(4); drawCards(1); } },
+  zerotrust:   { id: 'zerotrust',   name: '零信任',        type: 'defense', cost: 2, desc: '获得 10 点护盾，防线 +1 层，抽 1 张牌。', play: function () { gainBlock(10); addFort(1); drawCards(1); } },
 
   /* —— 奖励池（新） —— */
-  vuln:        { id: 'vuln',        name: '高危漏洞预警',  type: 'skill',   cost: 1, desc: '标记易伤 2 回合，造成 2 点伤害，抽 1 张牌。', play: function () { applyVuln(2); dealDamage(2); drawCards(1); } },
+  vuln:        { id: 'vuln',        name: '高危漏洞预警',  type: 'skill',   cost: 1, desc: '目标漏洞 +2 层，造成 2 点伤害，抽 1 张牌。', play: function () { applyVuln(2); dealDamage(2); drawCards(1); } },
   nmap:        { id: 'nmap',        name: '资产测绘',      type: 'attack',  cost: 0, desc: '造成 2 点伤害，抽 1 张牌。', play: function () { dealDamage(2); drawCards(1); } },
-  honeytoken:  { id: 'honeytoken',  name: '蜜标',          type: 'attack',  cost: 1, desc: '施加易伤 1 回合，造成 6 点伤害。', play: function () { applyVuln(1); dealDamage(6); } },
-  threatintel: { id: 'threatintel', name: '威胁情报',      type: 'skill',   cost: 1, desc: '本回合你的伤害 +6，抽 1 张牌。', play: function () { state.attackBonus = (state.attackBonus || 0) + 6; log('本回合伤害 +6。'); drawCards(1); } },
-  dlp:         { id: 'dlp',         name: '数据防泄漏',    type: 'defense', cost: 1, desc: '获得 7 点护盾，恢复 3 点生命。', play: function () { gainBlock(7); heal(3); } },
+  honeytoken:  { id: 'honeytoken',  name: '蜜标',          type: 'attack',  cost: 1, desc: '目标漏洞 +1 层，造成 6 点伤害。', play: function () { applyVuln(1); dealDamage(6); } },
+  threatintel: { id: 'threatintel', name: '威胁情报',      type: 'skill',   cost: 1, desc: '目标漏洞 +2 层，抽 1 张牌，警戒 +1。', play: function () { applyVuln(2); drawCards(1); addAlert(1); } },
+  dlp:         { id: 'dlp',         name: '数据防泄漏',    type: 'defense', cost: 1, desc: '获得 5 点护盾，警戒 -2。', play: function () { gainBlock(5); addAlert(-2); } },
   epp:         { id: 'epp',         name: '终端隔离',      type: 'defense', cost: 2, desc: '获得 12 点护盾，使威胁虚弱 1 回合。', play: function () { gainBlock(12); applyWeak(1); } },
-  patchmgr:    { id: 'patchmgr',    name: '补丁管理',      type: 'defense', cost: 1, desc: '获得 6 点护盾，抽 1 张牌。', play: function () { gainBlock(6); drawCards(1); } },
+  patchmgr:    { id: 'patchmgr',    name: '补丁管理',      type: 'defense', cost: 1, desc: '获得 5 + 防线层数点护盾。', play: function () { gainBlock(5 + (state.fortStacks || 0)); } },
   ddosclean:   { id: 'ddosclean',   name: '流量清洗',      type: 'defense', cost: 2, desc: '获得 10 点护盾，使威胁虚弱 2 回合。', play: function () { gainBlock(10); applyWeak(2); } },
-  backup:      { id: 'backup',      name: '周五的备份',    type: 'skill',   cost: 1, desc: '恢复 7 点生命，抽 1 张牌。', play: function () { heal(7); drawCards(1); } },
-  sitaware:    { id: 'sitaware',    name: '态势感知',      type: 'skill',   cost: 0, desc: '获得 2 点护盾，抽 1 张牌。', play: function () { gainBlock(2); drawCards(1); } },
+  backup:      { id: 'backup',      name: '周五的备份',    type: 'skill',   cost: 1, exhaust: true, desc: '恢复 5 点生命，抽 1 张牌。消耗。', play: function () { heal(5); drawCards(1); } },
+  sitaware:    { id: 'sitaware',    name: '态势感知',      type: 'skill',   cost: 0, exhaust: true, desc: '警戒 +2，抽 1 张牌。消耗。', play: function () { addAlert(2); drawCards(1); } },
 
   /* —— 伙伴卡（召唤常驻防御，本场战斗有效） —— */
   p_firewall:  { id: 'p_firewall',  name: '防火墙',       type: 'partner', cost: 2, companion: 'firewall', desc: '召唤伙伴 防火墙：每回合开始获得 5 点护盾。会替你挨打。', play: function () { summonCompanion('firewall'); } },
@@ -1294,71 +1295,74 @@ const CARDS = {
   p_wafcloud:  { id: 'p_wafcloud',  name: 'WAF 云防护',   type: 'partner', cost: 2, companion: 'wafcloud', desc: '召唤伙伴 WAF 云防护：每回合开始对威胁造成 3 点伤害。会替你挨打。', play: function () { summonCompanion('wafcloud'); } },
   p_edr:       { id: 'p_edr',       name: 'EDR 探针',     type: 'partner', cost: 1, companion: 'edr',      desc: '召唤伙伴 EDR 探针：敌人每次攻击后受到 4 点反制伤害。生命随层数成长。', play: function () { summonCompanion('edr'); } },
   p_honeynet:  { id: 'p_honeynet',  name: '蜜罐网络',     type: 'partner', cost: 2, companion: 'honeynet', desc: '召唤伙伴 蜜罐网络：每回合开始造成 2 点伤害并获得 2 点护盾。会替你挨打。', play: function () { summonCompanion('honeynet'); } },
-  p_soc:       { id: 'p_soc',       name: 'SOC 监控台',   type: 'partner', cost: 1, companion: 'soc',      desc: '召唤伙伴 SOC 监控台：每回合开始恢复 2 点生命，并降低 1 点警戒。', play: function () { summonCompanion('soc'); } },
+  p_soc:       { id: 'p_soc',       name: 'SOC 监控台',   type: 'partner', cost: 1, companion: 'soc',      desc: '召唤伙伴 SOC 监控台：每回合开始恢复 1 点生命，并降低 1 点警戒。', play: function () { summonCompanion('soc'); } },
   p_bastion:   { id: 'p_bastion',   name: '堡垒机',       type: 'partner', cost: 2, companion: 'bastion',  desc: '召唤伙伴 堡垒机：每回合额外获得 1 点行动点。', play: function () { summonCompanion('bastion'); } },
   p_zt:        { id: 'p_zt',        name: '零信任网关',   type: 'partner', cost: 2, companion: 'zt',       desc: '召唤伙伴 零信任网关：敌人每次攻击伤害 -2。会替你挨打。', play: function () { summonCompanion('zt'); } },
 
-  /* —— 新机制卡（消耗 / 易伤联动） —— */
+  /* —— 新机制卡（消耗 / 漏洞联动） —— */
   surge:       { id: 'surge',       name: '临时加服务器', type: 'skill',   cost: 0, exhaust: true, desc: '获得 1 点行动点。消耗。', play: function () { state.energy += 1; } },
-  hunt:        { id: 'hunt',        name: '威胁狩猎',     type: 'attack',  cost: 1, desc: '造成 7 点伤害；若威胁处于易伤，抽 1 张牌。', play: function () { const v = state.enemy && state.enemy.vuln > 0; dealDamage(7); if (v) drawCards(1); } },
-  redtime:     { id: 'redtime',     name: '红队时间',     type: 'attack',  cost: 2, desc: '造成 10 点伤害，施加易伤 2 回合。', play: function () { applyVuln(2); dealDamage(10); } },
-  datarestore: { id: 'datarestore', name: '快照回滚',     type: 'skill',   cost: 1, desc: '恢复 6 点生命，抽 2 张牌。', play: function () { heal(6); drawCards(2); } },
-  fullscan:    { id: 'fullscan',    name: '全盘杀毒',     type: 'attack',  cost: 2, desc: '造成 10 点伤害，抽 2 张牌。', play: function () { dealDamage(10); drawCards(2); } },
+  hunt:        { id: 'hunt',        name: '威胁狩猎',     type: 'attack',  cost: 1, desc: '造成 7 点伤害；若目标有漏洞层数，抽 1 张牌。', play: function () { const v = state.enemy && state.enemy.vuln > 0; dealDamage(7); if (v) drawCards(1); } },
+  redtime:     { id: 'redtime',     name: '红队时间',     type: 'attack',  cost: 2, desc: '目标漏洞 +2 层，造成 10 点伤害。', play: function () { applyVuln(2); dealDamage(10); } },
+  datarestore: { id: 'datarestore', name: '快照回滚',     type: 'skill',   cost: 1, exhaust: true, desc: '恢复 5 点生命，抽 2 张牌。消耗。', play: function () { heal(5); drawCards(2); } },
+  fullscan:    { id: 'fullscan',    name: '全盘杀毒',     type: 'attack',  cost: 2, desc: '对所有敌人造成 7 点伤害，抽 1 张牌。', play: function () { dealDamageAll(7); drawCards(1); } },
   netlock:     { id: 'netlock',     name: '全网封禁',     type: 'defense', cost: 2, desc: '获得 5 点护盾，使威胁虚弱 2 回合，造成 5 点伤害。', play: function () { gainBlock(5); applyWeak(2); dealDamage(5); } },
-  wipe:        { id: 'wipe',        name: '物理销毁硬盘', type: 'skill',   cost: 1, exhaust: true, desc: '恢复 13 点生命。消耗。', play: function () { heal(13); } },
+  wipe:        { id: 'wipe',        name: '物理销毁硬盘', type: 'skill',   cost: 1, exhaust: true, desc: '恢复 10 点生命。消耗。', play: function () { heal(10); } },
 
   /* —— 警戒联动卡 —— */
   denoise:     { id: 'denoise',     name: '降噪过滤',     type: 'skill',   cost: 0, desc: '抽 1 张牌，警戒 -2。', play: function () { drawCards(1); addAlert(-2); } },
   triage:      { id: 'triage',      name: '警戒研判',     type: 'skill',   cost: 1, desc: '抽 2 张牌，警戒 -3，获得 3 点护盾。', play: function () { drawCards(2); addAlert(-3); gainBlock(3); } },
-  alertgrade:  { id: 'alertgrade',  name: '警戒分级',     type: 'defense', cost: 1, desc: '获得 6 点护盾；若警戒 ≥5，再获得 4 点护盾。', play: function () { gainBlock(6); if ((state.alert || 0) >= 5) gainBlock(4); } },
+  alertgrade:  { id: 'alertgrade',  name: '警戒分级',     type: 'defense', cost: 1, desc: '获得 6 点护盾；若警戒 ≥6，防线 +1 层。', play: function () { gainBlock(6); if ((state.alert || 0) >= 6) addFort(1); } },
   allalert:    { id: 'allalert',    name: '全量警戒',     type: 'attack',  cost: 1, desc: '消耗全部警戒：每 1 点警戒造成 2 点伤害（至少 4 点）；随后警戒清零。', play: function () { const alertBefore = state.alert || 0; const d = Math.max(4, alertBefore * 2); dealDamage(d); state.alert = 0; log('全量警戒：消耗 ' + alertBefore + ' 点警戒，警戒已清零。'); } },
-  stormeye:    { id: 'stormeye',    name: '风暴眼',       type: 'skill',   cost: 2, desc: '警戒清零，抽 2 张牌，获得 6 点护盾。', play: function () { state.alert = 0; log('警戒清零。'); drawCards(2); gainBlock(6); } },
+  stormeye:    { id: 'stormeye',    name: '风暴眼',       type: 'skill',   cost: 2, desc: '警戒清零，抽 2 张牌，获得 8 点护盾。', play: function () { state.alert = 0; log('警戒清零。'); drawCards(2); gainBlock(8); } },
 
   /* —— 纵深防御 / 基线加固（fort） —— */
-  baseline:     { id: 'baseline',     name: '安全基线',       type: 'defense', cost: 1, desc: '获得 5 点护盾，抽 1 张牌。', play: function () { gainBlock(5); drawCards(1); } },
-  minperim:     { id: 'minperim',     name: '最小化部署',     type: 'skill',   cost: 0, desc: '获得 3 点护盾。', play: function () { gainBlock(3); } },
+  baseline:     { id: 'baseline',     name: '安全基线',       type: 'defense', cost: 1, desc: '获得 6 点护盾；若防线 ≥2 层，抽 1 张牌。', play: function () { gainBlock(6); if ((state.fortStacks || 0) >= 2) drawCards(1); } },
+  minperim:     { id: 'minperim',     name: '最小化部署',     type: 'skill',   cost: 0, exhaust: true, desc: '本回合下一张牌费用 -1，警戒 -1。消耗。', play: function () { state.nextDiscount = { amount: 1, kind: 'all' }; addAlert(-1); } },
   waflog:       { id: 'waflog',       name: 'WAF 拦截日志',   type: 'defense', cost: 1, desc: '获得 6 点护盾；若本回合获得过 10 点以上护盾，抽 1 张牌。', play: function () { gainBlock(6); if ((state.blockGainedThisTurn || 0) >= 10) drawCards(1); } },
   tracecounter: { id: 'tracecounter', name: '溯源反制',       type: 'attack',  cost: 2, desc: '造成等同于你当前护盾 40% 的伤害（至少 4 点）。', play: function () { dealDamage(Math.max(4, Math.floor((state.block || 0) * 0.4))); } },
-  dengbao:      { id: 'dengbao',      name: '等保复审',       type: 'skill',   cost: 2, desc: '获得 8 点护盾；本回合结束时若护盾 ≥ 15，下回合开始时保留一半护盾。', play: function () { gainBlock(8); state.retainHalf = true; } },
+  dengbao:      { id: 'dengbao',      name: '等保复审',       type: 'skill',   cost: 2, desc: '获得 8 点护盾，防线 +2 层。', play: function () { gainBlock(8); addFort(2); } },
   denydefault:  { id: 'denydefault',  name: '默认拒绝',       type: 'defense', cost: 2, desc: '获得 12 点护盾，使所有敌人虚弱 1 回合。', play: function () { gainBlock(12); applyWeakAll(1); } },
 
   /* —— 安全采购 / 外包驻场（buy） —— */
-  renewal:    { id: 'renewal',    name: '外包续约',   type: 'skill',   cost: 1, desc: '所有前排伙伴恢复 4 点生命，并获得 3 点护盾。', play: function () { healAllPartners(4); shieldAllPartners(3); log('外包续约：所有前排伙伴恢复 4 点生命并获得 3 点护盾。'); } },
+  renewal:    { id: 'renewal',    name: '外包续约',   type: 'skill',   cost: 1, desc: '所有前排伙伴恢复 4 点生命、获得 3 点护盾，协同 +1 层。', play: function () { healAllPartners(4); shieldAllPartners(3); addSynergy(1); } },
   onsitepro:  { id: 'onsitepro',  name: '驻场工程师', type: 'defense', cost: 1, desc: '获得 5 点护盾；若你有伙伴，抽 1 张牌。', play: function () { gainBlock(5); if (Array.isArray(state.companions) && state.companions.length > 0) drawCards(1); } },
-  acceptance: { id: 'acceptance', name: '设备验收',   type: 'defense', cost: 1, desc: '所有前排伙伴获得 4 点护盾，抽 1 张牌。', play: function () { shieldAllPartners(4); drawCards(1); } },
-  vendorsummit: { id: 'vendorsummit', name: '供应商大会', type: 'skill', cost: 1, desc: '抽 2 张牌；你每有一种伙伴，所有前排伙伴获得 1 点护盾。', play: function () { drawCards(2); shieldAllPartners(companionKinds()); } },
+  acceptance: { id: 'acceptance', name: '设备验收',   type: 'defense', cost: 1, desc: '所有前排伙伴获得 4 点护盾，协同 +1 层，抽 1 张牌。', play: function () { shieldAllPartners(4); addSynergy(1); drawCards(1); } },
+  vendorsummit: { id: 'vendorsummit', name: '供应商大会', type: 'skill', cost: 1, desc: '抽 2 张牌，协同 +1 层；每有一种伙伴，前排伙伴各 +1 护盾。', play: function () { drawCards(2); addSynergy(1); shieldAllPartners(companionKinds()); } },
   multivendor:  { id: 'multivendor',  name: '多供应商策略', type: 'skill', cost: 1, desc: '本回合下一张伙伴牌费用 -2，抽 1 张牌。', play: function () { state.nextDiscount = { amount: 2, kind: 'partner' }; drawCards(1); } },
-  shifts:       { id: 'shifts',       name: '三班倒',       type: 'skill', cost: 2, desc: '立即再次触发所有伙伴的回合效果。', play: function () { triggerCompanions(); } },
+  shifts:       { id: 'shifts',       name: '三班倒',       type: 'skill', cost: 2, desc: '协同 +2 层，立即再次触发所有伙伴效果。', play: function () { addSynergy(2); triggerCompanions(); } },
   alloutsource: { id: 'alloutsource', name: '全员外包',     type: 'skill', cost: 3, desc: '召唤 2 个随机前排伙伴（生命随层数成长）。', play: function () { shuffle(['firewall', 'wafcloud', 'edr', 'honeynet', 'zt']).slice(0, 2).forEach(function (cid) { summonCompanion(cid); }); } },
 
   /* —— 漏洞管理 / 红队评估（vuln） —— */
-  vulnscan:     { id: 'vulnscan',     name: '漏洞扫描',   type: 'attack', cost: 1, desc: '造成 4 点伤害，施加易伤 1 回合。', play: function () { dealDamage(4); applyVuln(1); } },
-  pocverify:    { id: 'pocverify',    name: 'POC 验证',   type: 'attack', cost: 1, desc: '造成 6 点伤害；若目标易伤，抽 1 张牌。', play: function () { const v = state.enemy && state.enemy.vuln > 0; dealDamage(6); if (v) drawCards(1); } },
-  exploitchain: { id: 'exploitchain', name: '利用链',     type: 'attack', cost: 1, desc: '造成 4 点伤害；若目标易伤，再造成 4 点伤害。', play: function () { const v = state.enemy && state.enemy.vuln > 0; dealDamage(4); if (v && state.enemy && state.enemy.hp > 0) dealDamage(4); } },
-  patchverify:  { id: 'patchverify',  name: '补丁验证',   type: 'skill',  cost: 1, desc: '移除目标的易伤，获得 8 点护盾并抽 1 张牌。', play: function () { if (state.enemy && state.enemy.vuln > 0) { state.enemy.vuln = 0; log('漏洞已修复，易伤被移除。'); } gainBlock(8); drawCards(1); } },
-  weaponize:    { id: 'weaponize',    name: '漏洞武器化', type: 'skill',  cost: 2, desc: '若目标已易伤，易伤层数翻倍；否则施加易伤 2 回合。抽 1 张牌。', play: function () { if (state.enemy) { if (state.enemy.vuln > 0) { state.enemy.vuln *= 2; log('漏洞被武器化：易伤翻倍为 ' + state.enemy.vuln + ' 回合。'); } else { applyVuln(2); } } drawCards(1); } },
+  vulnscan:     { id: 'vulnscan',     name: '漏洞扫描',   type: 'attack', cost: 1, desc: '造成 4 点伤害，目标漏洞 +1 层。', play: function () { dealDamage(4); applyVuln(1); } },
+  pocverify:    { id: 'pocverify',    name: 'POC 验证',   type: 'attack', cost: 1, desc: '造成 6 点伤害；若目标有漏洞层数，抽 1 张牌。', play: function () { const v = state.enemy && state.enemy.vuln > 0; dealDamage(6); if (v) drawCards(1); } },
+  exploitchain: { id: 'exploitchain', name: '利用链',     type: 'attack', cost: 1, desc: '造成 4 点伤害；再造成等同漏洞层数的伤害。', play: function () { const v = state.enemy ? (state.enemy.vuln || 0) : 0; dealDamage(4); if (v > 0 && state.enemy && state.enemy.hp > 0) dealDamage(v); } },
+  patchverify:  { id: 'patchverify',  name: '补丁验证',   type: 'skill',  cost: 1, desc: '移除目标全部漏洞层数，每层换 2 点护盾（至少 6 点），抽 1 张牌。', play: function () { const v = state.enemy ? (state.enemy.vuln || 0) : 0; if (state.enemy) state.enemy.vuln = 0; gainBlock(Math.max(6, v * 2)); drawCards(1); } },
+  weaponize:    { id: 'weaponize',    name: '漏洞武器化', type: 'skill',  cost: 2, desc: '目标漏洞层数翻倍（没有则 +2 层），抽 1 张牌。', play: function () { if (state.enemy) { if (state.enemy.vuln > 0) { state.enemy.vuln = Math.min(12, state.enemy.vuln * 2); log('漏洞被武器化：层数翻倍为 ' + state.enemy.vuln + ' 层。'); } else { applyVuln(2); } } drawCards(1); } },
   redreport:    { id: 'redreport',    name: '红队报告',   type: 'attack', cost: 2, desc: '造成 14 点伤害；若击杀目标，获得 1 点行动点并抽 2 张牌。', play: function () { dealDamage(14); if (state.enemy && state.enemy.hp <= 0) { state.energy += 1; drawCards(2); log('红队报告已交付：获得 1 点行动点并抽 2 张牌。'); } } },
 
   /* —— 值班过载 / 临时扩容（energy） —— */
   overload:       { id: 'overload',       name: '过载',       type: 'skill', cost: 0, desc: '本回合行动点 +2；回合结束时失去 2 点生命。', play: function () { state.energy += 2; state.endTurnLoss = (state.endTurnLoss || 0) + 2; log('过载：本回合行动点 +2，回合结束时将失去 2 点生命。'); } },
-  overclock:      { id: 'overclock',      name: '机柜超频',   type: 'skill', cost: 1, desc: '本回合行动点 +1，抽 1 张牌。', play: function () { state.energy += 1; drawCards(1); } },
+  overclock:      { id: 'overclock',      name: '机柜超频',   type: 'skill', cost: 1, desc: '本回合行动点 +1，抽 1 张牌，警戒 +2。', play: function () { state.energy += 1; drawCards(1); addAlert(2); } },
   caffeine:       { id: 'caffeine',       name: '咖啡因耐受', type: 'skill', cost: 0, desc: '抽 2 张牌，失去 3 点生命。', play: function () { drawCards(2); const lost = loseHp(3, '咖啡因耐受的透支'); log('咖啡因耐受：失去 ' + lost + ' 点生命。'); if (lost > 0) { sound('hurt'); fx('hurt', lost); } } },
   powerredundant: { id: 'powerredundant', name: '电源冗余',   type: 'skill', cost: 1, desc: '本回合行动点 +1；若你本回合已打出至少 3 张牌（含这张），抽 1 张牌。', play: function () { state.energy += 1; if ((state.cardsPlayedThisTurn || 0) + 1 >= 3) drawCards(1); } },
-  superclock:     { id: 'superclock',     name: '超频',       type: 'skill', cost: 2, desc: '本回合下一张牌费用 -2，抽 2 张牌。', play: function () { state.nextDiscount = { amount: 2, kind: 'all' }; drawCards(2); } },
+  superclock:     { id: 'superclock',     name: '超频',       type: 'skill', cost: 2, desc: '本回合下一张牌费用 -2，抽 2 张牌，警戒 +2。', play: function () { state.nextDiscount = { amount: 2, kind: 'all' }; drawCards(2); addAlert(2); } },
   allnighter:     { id: 'allnighter',     name: '通宵达旦',   type: 'attack', cost: 3, desc: '本回合每打出 1 张牌（包括这张），对所有敌人造成 2 点伤害。', play: function () { state.turnAllDamage = (state.turnAllDamage || 0) + 2; } },
 
   /* —— 应急处置 / 隔离阻断（ctrl） —— */
   banip:      { id: 'banip',      name: '封禁 IP',   type: 'attack',  cost: 1, desc: '造成 5 点伤害，使目标虚弱 1 回合。', play: function () { dealDamage(5); applyWeak(1); } },
   physcut:    { id: 'physcut',    name: '物理断网',   type: 'defense', cost: 1, desc: '获得 6 点护盾，使目标虚弱 1 回合。', play: function () { gainBlock(6); applyWeak(1); } },
-  socialdb:   { id: 'socialdb',   name: '社工库',     type: 'skill',   cost: 1, desc: '使目标虚弱 2 回合、易伤 2 回合。', play: function () { applyWeak(2); applyVuln(2); } },
+  socialdb:   { id: 'socialdb',   name: '社工库',     type: 'skill',   cost: 1, desc: '使目标虚弱 2 回合，漏洞 +2 层。', play: function () { applyWeak(2); applyVuln(2); } },
   emgiso:     { id: 'emgiso',     name: '应急隔离',   type: 'skill',   cost: 1, desc: '隔离目标（下一次攻击伤害归零，不叠加）；若目标已虚弱，造成 6 点伤害并抽 1 张牌。', play: function () { const w = state.enemy && state.enemy.weak > 0; applyStun(1); if (w) { dealDamage(6); drawCards(1); } } },
   cutoffhour: { id: 'cutoffhour', name: '断网一小时', type: 'skill',   cost: 2, desc: '所有敌人虚弱 2 回合；对原本已虚弱的目标造成 8 点伤害并施加隔离（下一次攻击伤害归零）。', play: function () { if (!Array.isArray(state.enemies)) return; state.enemies.slice().forEach(function (en) { if (!en || en.hp <= 0) return; const wasWeak = en.weak > 0; applyWeak(2, en); if (wasWeak) { applyStun(1, en); dealDamage(8, en); } }); } },
 
   /* —— 中立通用（neutral） —— */
-  bathroom:  { id: 'bathroom',  name: '带薪如厕', type: 'skill', cost: 0, desc: '抽 1 张牌，恢复 2 点生命。', play: function () { drawCards(1); heal(2); } },
-  weekly:    { id: 'weekly',    name: '周报',     type: 'skill', cost: 1, desc: '抽 2 张牌。', play: function () { drawCards(2); } },
-  teambuild: { id: 'teambuild', name: '团建',     type: 'skill', cost: 1, desc: '恢复 6 点生命；若场上有伙伴，抽 1 张牌。', play: function () { heal(6); if (Array.isArray(state.companions) && state.companions.length > 0) drawCards(1); } },
-  slacking:  { id: 'slacking',  name: '摸鱼',     type: 'skill', cost: 0, exhaust: true, desc: '抽 1 张牌，获得 1 点行动点。消耗。', play: function () { drawCards(1); state.energy += 1; } }
+  bathroom:  { id: 'bathroom',  name: '带薪如厕', type: 'skill', cost: 0, desc: '抽 1 张牌，警戒 -1。', play: function () { drawCards(1); addAlert(-1); } },
+  weekly:    { id: 'weekly',    name: '周报',     type: 'skill', cost: 1, desc: '抽 2 张牌，警戒 +1。', play: function () { drawCards(2); addAlert(1); } },
+  teambuild: { id: 'teambuild', name: '团建',     type: 'skill', cost: 1, desc: '恢复 4 点生命，协同 +1 层；若场上有伙伴，抽 1 张牌。', play: function () { heal(4); addSynergy(1); if (Array.isArray(state.companions) && state.companions.length > 0) drawCards(1); } },
+  slacking:  { id: 'slacking',  name: '摸鱼',     type: 'skill', cost: 0, exhaust: true, desc: '抽 1 张牌，获得 1 点行动点。消耗。', play: function () { drawCards(1); state.energy += 1; } },
+
+  /* —— 废牌：敌人塞进牌堆的误报工单，不进奖励池 —— */
+  junk:      { id: 'junk',      name: '误报工单', type: 'skill', cost: 1, exhaust: true, desc: '堵手牌的误报。打出：警戒 -1。消耗。', play: function () { addAlert(-1); } }
 };
 
 const REWARD_IDS = [
@@ -1403,7 +1407,7 @@ const COMMON_CARD_IDS = ['ban', 'patch', 'audit', 'stopbl', 'honey', 'node_local
 const RARE_CARD_IDS = ['node_cloud', 'node_outsource', 'sys_siem', 'pol_leastpriv', 'pol_zerotrust', 'redteam', 'threatintel', 'ddosclean', 'backup', 'p_firewall', 'p_ids', 'p_wafcloud', 'p_edr', 'p_honeynet', 'p_soc', 'p_bastion', 'p_zt', 'hunt', 'datarestore', 'fullscan', 'denoise', 'triage', 'alertgrade'];
 const EPIC_CARD_IDS = ['pentest', 'defensein', 'zeroday', 'honeynet', 'zerotrust', 'redtime', 'wipe', 'allalert', 'surge'];
 const LEGEND_CARD_IDS = ['siemcard', 'netlock', 'stormeye'];
-const NEW_COMMON_IDS = ['baseline', 'minperim', 'renewal', 'onsitepro', 'acceptance', 'vulnscan', 'pocverify', 'overload', 'overclock', 'banip', 'physcut', 'bathroom', 'weekly'];
+const NEW_COMMON_IDS = ['baseline', 'minperim', 'renewal', 'onsitepro', 'acceptance', 'vulnscan', 'pocverify', 'overload', 'overclock', 'banip', 'physcut', 'bathroom', 'weekly', 'junk'];
 const NEW_RARE_IDS = ['waflog', 'tracecounter', 'vendorsummit', 'multivendor', 'exploitchain', 'patchverify', 'caffeine', 'powerredundant', 'socialdb', 'emgiso', 'teambuild', 'slacking'];
 const NEW_EPIC_IDS = ['dengbao', 'denydefault', 'shifts', 'weaponize', 'redreport', 'superclock', 'cutoffhour'];
 const NEW_LEGEND_IDS = ['alloutsource', 'allnighter'];
@@ -1422,8 +1426,12 @@ const ARCH_TAGS = {
     'denoise', 'triage', 'alertgrade', 'allalert', 'stormeye',
     'banip', 'physcut', 'socialdb', 'emgiso', 'cutoffhour'],
   neutral: ['audit', 'stopbl', 'ir', 'keyrotate', 'autopatch', 'backup', 'datarestore', 'fullscan', 'wipe',
-    'bathroom', 'weekly', 'teambuild', 'slacking']
+    'bathroom', 'weekly', 'teambuild', 'slacking', 'junk']
 };
+/* 引擎核心牌：联动 + 伙伴 + 关键 payoff。奖励/商店给它们一条额外出现通道，构筑能点火。 */
+const CORE_ENGINE_IDS = ['staff_soc', 'staff_ir', 'sys_siem', 'sys_edr', 'sys_backup', 'pol_monitor', 'pol_leastpriv', 'pol_zerotrust',
+  'p_firewall', 'p_ids', 'p_wafcloud', 'p_edr', 'p_honeynet', 'p_soc', 'p_bastion', 'p_zt',
+  'weaponize', 'shifts', 'tracecounter', 'allalert', 'dengbao', 'exploitchain', 'vendorsummit', 'superclock', 'denydefault', 'redreport', 'defensein', 'pentest'];
 const STARTING_INFRA = ['node_local', 'node_local'];
 const INFRA_LIMIT_PER_TURN = 1;
 const TURN_DRAW = 4;
@@ -1478,11 +1486,11 @@ Object.keys(CARD_FLAVOR).forEach(function (id) { if (CARDS[id]) CARDS[id].flavor
 /* ---------- 卡牌强化数据（+ 版本）：在整理节点里强化 ---------- */
 const UPGRADES = {
   /* 初始卡 */
-  ban:   { desc: '封禁来源 IP，造成 13 点伤害。', play: function () { dealDamage(13); } },
+  ban:   { desc: '封禁来源 IP，造成 14 点伤害。', play: function () { dealDamage(14); } },
   patch: { desc: '获得 13 点护盾。', play: function () { gainBlock(13); } },
-  audit: { desc: '抽 1 张牌，本回合伤害 +4。', play: function () { drawCards(1); state.attackBonus = (state.attackBonus || 0) + 4; log('本回合伤害 +4。'); } },
-  stopbl:{ desc: '恢复 16 点生命。', play: function () { heal(16); } },
-  honey: { desc: '获得 7 点护盾，并造成 6 点伤害。', play: function () { gainBlock(7); dealDamage(6); } },
+  audit: { desc: '抽 1 张牌，目标漏洞 +2 层。', play: function () { drawCards(1); applyVuln(2); } },
+  stopbl:{ desc: '恢复 12 点生命。消耗。', play: function () { heal(12); } },
+  honey: { desc: '获得 7 点护盾，造成 7 点伤害，警戒 +1。', play: function () { gainBlock(7); dealDamage(7); addAlert(1); } },
   /* 机房卡：强化 = 部署时多抽牌（行动点产出不变，避免雪球） */
   node_local:     { desc: '打出去抽 1 张牌；之后每回合点它，+1 行动点。', drawOnDeploy: 1 },
   node_cloud:     { desc: '打出去抽 1 张牌；之后每回合点它，+2 行动点，警戒 +1。', drawOnDeploy: 1 },
@@ -1498,35 +1506,35 @@ const UPGRADES = {
   pol_zerotrust:{ cost: 1 },
   /* 旧奖励卡 */
   sast:        { desc: '造成 9 点伤害，抽 1 张牌。', play: function () { dealDamage(9); drawCards(1); } },
-  pentest:     { desc: '造成 21 点伤害。', play: function () { dealDamage(21); } },
+  pentest:     { desc: '造成 16 点伤害，目标漏洞 +3 层。', play: function () { dealDamage(16); applyVuln(3); } },
   threatmodel: { desc: '获得 10 点护盾；若威胁下回合意图为攻击，再获得 4 点护盾。', play: function () { gainBlock(10); if (enemyWillAttack()) gainBlock(4); } },
-  defensein:   { desc: '获得 21 点护盾。', play: function () { gainBlock(21); } },
+  defensein:   { desc: '获得 14 点护盾，防线 +3 层。', play: function () { gainBlock(14); addFort(3); } },
   leastpriv:   { desc: '使威胁虚弱 6 回合。', play: function () { applyWeak(6); } },
   mfa:         { desc: '获得 10 点护盾，抽 1 张牌。消耗。', play: function () { gainBlock(10); drawCards(1); } },
   sandbox:     { desc: '获得 3 点护盾，使其虚弱 2 回合，抽 1 张牌。', play: function () { gainBlock(3); applyWeak(2); drawCards(1); } },
-  ir:          { desc: '恢复 24 点生命。', play: function () { heal(24); } },
-  waf:         { desc: '获得 13 点护盾。', play: function () { gainBlock(13); } },
+  ir:          { desc: '恢复 14 点生命，警戒 -3。消耗。', play: function () { heal(14); addAlert(-3); } },
+  waf:         { desc: '获得 8 点护盾，目标漏洞 +2 层。', play: function () { gainBlock(8); applyVuln(2); } },
   zeroday:     { desc: '使目标的下一次攻击伤害归零（隔离，不叠加），抽 1 张牌，获得 2 点护盾。', play: function () { applyStun(1); drawCards(1); gainBlock(2); } },
-  siemcard:    { desc: '抽 3 张牌。', play: function () { drawCards(3); } },
-  keyrotate:   { desc: '恢复 6 点生命，获得 6 点护盾。', play: function () { heal(6); gainBlock(6); } },
+  siemcard:    { desc: '抽 3 张牌，警戒 +2。', play: function () { drawCards(3); addAlert(2); } },
+  keyrotate:   { cost: 0, desc: '弃掉全部手牌，抽等量 +1 张。消耗。', play: function () { discardHandRedraw(); } },
   ratelimit:   { desc: '获得 8 点护盾，使威胁虚弱 2 回合。', play: function () { gainBlock(8); applyWeak(2); } },
   honeynet:    { desc: '造成 10 点伤害，获得 8 点护盾。', play: function () { dealDamage(10); gainBlock(8); } },
-  supplychain: { desc: '获得 5 点护盾，抽 2 张牌。', play: function () { gainBlock(5); drawCards(2); } },
-  redteam:     { desc: '造成 19 点伤害。', play: function () { dealDamage(19); } },
-  trap:        { desc: '造成 13 点伤害。', play: function () { dealDamage(13); } },
-  autopatch:   { desc: '恢复 6 点生命，获得 3 点护盾，抽 1 张牌。', play: function () { heal(6); gainBlock(3); drawCards(1); } },
-  zerotrust:   { desc: '获得 16 点护盾，抽 1 张牌。', play: function () { gainBlock(16); drawCards(1); } },
+  supplychain: { desc: '获得 6 点护盾，抽 2 张牌，警戒 +1。', play: function () { gainBlock(6); drawCards(2); addAlert(1); } },
+  redteam:     { desc: '对所有敌人造成 11 点伤害，漏洞各 +1 层。', play: function () { dealDamageAll(11); applyVulnAll(1); } },
+  trap:        { desc: '造成 7 点伤害；若目标下回合要攻击，再造成 7 点，警戒 +1。', play: function () { const willAtk = enemyWillAttack(); dealDamage(7); if (willAtk && state.enemy && state.enemy.hp > 0) { dealDamage(7); addAlert(1); } } },
+  autopatch:   { desc: '恢复 3 点生命，获得 5 点护盾，抽 1 张牌。', play: function () { heal(3); gainBlock(5); drawCards(1); } },
+  zerotrust:   { desc: '获得 13 点护盾，防线 +1 层，抽 1 张牌。', play: function () { gainBlock(13); addFort(1); drawCards(1); } },
   /* 新奖励卡 */
-  vuln:        { desc: '标记易伤 3 回合，造成 3 点伤害，抽 1 张牌。', play: function () { applyVuln(3); dealDamage(3); drawCards(1); } },
+  vuln:        { desc: '目标漏洞 +3 层，造成 3 点伤害，抽 1 张牌。', play: function () { applyVuln(3); dealDamage(3); drawCards(1); } },
   nmap:        { desc: '造成 3 点伤害，抽 1 张牌。', play: function () { dealDamage(3); drawCards(1); } },
-  honeytoken:  { desc: '施加易伤 2 回合，造成 8 点伤害。', play: function () { applyVuln(2); dealDamage(8); } },
-  threatintel: { desc: '本回合你的伤害 +9，抽 1 张牌。', play: function () { state.attackBonus = (state.attackBonus || 0) + 9; log('本回合伤害 +9。'); drawCards(1); } },
-  dlp:         { desc: '获得 9 点护盾，恢复 4 点生命。', play: function () { gainBlock(9); heal(4); } },
+  honeytoken:  { desc: '目标漏洞 +2 层，造成 8 点伤害。', play: function () { applyVuln(2); dealDamage(8); } },
+  threatintel: { desc: '目标漏洞 +3 层，抽 1 张牌，警戒 +1。', play: function () { applyVuln(3); drawCards(1); addAlert(1); } },
+  dlp:         { desc: '获得 7 点护盾，警戒 -3。', play: function () { gainBlock(7); addAlert(-3); } },
   epp:         { desc: '获得 14 点护盾，使威胁虚弱 2 回合。', play: function () { gainBlock(14); applyWeak(2); } },
-  patchmgr:    { desc: '获得 9 点护盾，抽 1 张牌。', play: function () { gainBlock(9); drawCards(1); } },
+  patchmgr:    { desc: '获得 7 + 防线层数点护盾。', play: function () { gainBlock(7 + (state.fortStacks || 0)); } },
   ddosclean:   { desc: '获得 12 点护盾，使威胁虚弱 2 回合。', play: function () { gainBlock(12); applyWeak(2); } },
-  backup:      { desc: '恢复 10 点生命，抽 1 张牌。', play: function () { heal(10); drawCards(1); } },
-  sitaware:    { desc: '获得 3 点护盾，抽 1 张牌。', play: function () { gainBlock(3); drawCards(1); } },
+  backup:      { desc: '恢复 8 点生命，抽 1 张牌。消耗。', play: function () { heal(8); drawCards(1); } },
+  sitaware:    { desc: '警戒 +2，抽 2 张牌。消耗。', play: function () { addAlert(2); drawCards(2); } },
   /* 伙伴卡：升级 = 费用 -1 */
   p_firewall:  { cost: 1 },
   p_ids:       { cost: 0 },
@@ -1538,41 +1546,41 @@ const UPGRADES = {
   p_zt:        { cost: 1 },
   /* 新机制卡 */
   surge:       { desc: '获得 1 点行动点，抽 1 张牌。消耗。', play: function () { state.energy += 1; drawCards(1); } },
-  hunt:        { desc: '造成 9 点伤害；若威胁处于易伤，抽 1 张牌。', play: function () { const v = state.enemy && state.enemy.vuln > 0; dealDamage(9); if (v) drawCards(1); } },
-  redtime:     { desc: '造成 12 点伤害，施加易伤 2 回合。', play: function () { applyVuln(2); dealDamage(12); } },
-  datarestore: { desc: '恢复 9 点生命，抽 2 张牌。', play: function () { heal(9); drawCards(2); } },
-  fullscan:    { desc: '造成 13 点伤害，抽 2 张牌。', play: function () { dealDamage(13); drawCards(2); } },
+  hunt:        { desc: '造成 9 点伤害；若目标有漏洞层数，抽 1 张牌。', play: function () { const v = state.enemy && state.enemy.vuln > 0; dealDamage(9); if (v) drawCards(1); } },
+  redtime:     { desc: '目标漏洞 +3 层，造成 12 点伤害。', play: function () { applyVuln(3); dealDamage(12); } },
+  datarestore: { desc: '恢复 7 点生命，抽 2 张牌。消耗。', play: function () { heal(7); drawCards(2); } },
+  fullscan:    { desc: '对所有敌人造成 10 点伤害，抽 1 张牌。', play: function () { dealDamageAll(10); drawCards(1); } },
   netlock:     { desc: '获得 7 点护盾，使威胁虚弱 2 回合，造成 6 点伤害。', play: function () { gainBlock(7); applyWeak(2); dealDamage(6); } },
-  wipe:        { desc: '恢复 18 点生命。消耗。', play: function () { heal(18); } },
+  wipe:        { desc: '恢复 14 点生命。消耗。', play: function () { heal(14); } },
   /* 警戒联动卡 */
   denoise:     { desc: '抽 1 张牌，警戒 -3。', play: function () { drawCards(1); addAlert(-3); } },
   triage:      { desc: '抽 2 张牌，警戒 -4，获得 4 点护盾。', play: function () { drawCards(2); addAlert(-4); gainBlock(4); } },
-  alertgrade:  { desc: '获得 8 点护盾；若警戒 ≥5，再获得 5 点护盾。', play: function () { gainBlock(8); if ((state.alert || 0) >= 5) gainBlock(5); } },
+  alertgrade:  { desc: '获得 8 点护盾；若警戒 ≥6，防线 +2 层。', play: function () { gainBlock(8); if ((state.alert || 0) >= 6) addFort(2); } },
   allalert:    { desc: '消耗全部警戒：每 1 点警戒造成 3 点伤害（至少 6 点）；随后警戒清零。', play: function () { const alertBefore = state.alert || 0; const d = Math.max(6, alertBefore * 3); dealDamage(d); state.alert = 0; log('全量警戒：消耗 ' + alertBefore + ' 点警戒，警戒已清零。'); } },
-  stormeye:    { desc: '警戒清零，抽 3 张牌，获得 8 点护盾。', play: function () { state.alert = 0; log('警戒清零。'); drawCards(3); gainBlock(8); } },
+  stormeye:    { desc: '警戒清零，抽 3 张牌，获得 10 点护盾。', play: function () { state.alert = 0; log('警戒清零。'); drawCards(3); gainBlock(10); } },
 
   /* —— 新卡：纵深防御 —— */
-  baseline:     { desc: '获得 7 点护盾，抽 1 张牌。', play: function () { gainBlock(7); drawCards(1); } },
-  minperim:     { desc: '获得 5 点护盾。', play: function () { gainBlock(5); } },
+  baseline:     { desc: '获得 8 点护盾；若防线 ≥2 层，抽 1 张牌。', play: function () { gainBlock(8); if ((state.fortStacks || 0) >= 2) drawCards(1); } },
+  minperim:     { desc: '本回合下一张牌费用 -2，警戒 -1。消耗。', play: function () { state.nextDiscount = { amount: 2, kind: 'all' }; addAlert(-1); } },
   waflog:       { desc: '获得 8 点护盾；若本回合获得过 12 点以上护盾，抽 1 张牌。', play: function () { gainBlock(8); if ((state.blockGainedThisTurn || 0) >= 12) drawCards(1); } },
   tracecounter: { desc: '造成等同于你当前护盾 60% 的伤害（至少 6 点）。', play: function () { dealDamage(Math.max(6, Math.floor((state.block || 0) * 0.6))); } },
   dengbao:      { cost: 1 },
   denydefault:  { desc: '获得 14 点护盾，使所有敌人虚弱 2 回合。', play: function () { gainBlock(14); applyWeakAll(2); } },
 
   /* —— 新卡：安全采购 —— */
-  renewal:      { desc: '所有前排伙伴恢复 6 点生命，并获得 4 点护盾。', play: function () { healAllPartners(6); shieldAllPartners(4); log('外包续约：所有前排伙伴恢复 6 点生命并获得 4 点护盾。'); } },
+  renewal:      { desc: '所有前排伙伴恢复 6 点生命、获得 4 点护盾，协同 +1 层。', play: function () { healAllPartners(6); shieldAllPartners(4); addSynergy(1); } },
   onsitepro:    { desc: '获得 7 点护盾；若你有伙伴，抽 1 张牌。', play: function () { gainBlock(7); if (Array.isArray(state.companions) && state.companions.length > 0) drawCards(1); } },
-  acceptance:   { desc: '所有前排伙伴获得 6 点护盾，抽 1 张牌。', play: function () { shieldAllPartners(6); drawCards(1); } },
-  vendorsummit: { desc: '抽 2 张牌；你每有一种伙伴，所有前排伙伴获得 2 点护盾。', play: function () { drawCards(2); shieldAllPartners(companionKinds() * 2); } },
+  acceptance:   { desc: '所有前排伙伴获得 6 点护盾，协同 +1 层，抽 1 张牌。', play: function () { shieldAllPartners(6); addSynergy(1); drawCards(1); } },
+  vendorsummit: { desc: '抽 2 张牌，协同 +2 层；每有一种伙伴，前排伙伴各 +2 护盾。', play: function () { drawCards(2); addSynergy(2); shieldAllPartners(companionKinds() * 2); } },
   multivendor:  { cost: 0 },
   shifts:       { cost: 1 },
   alloutsource: { cost: 2 },
 
   /* —— 新卡：漏洞管理 —— */
-  vulnscan:     { desc: '造成 5 点伤害，施加易伤 2 回合。', play: function () { dealDamage(5); applyVuln(2); } },
-  pocverify:    { desc: '造成 8 点伤害；若目标易伤，抽 1 张牌。', play: function () { const v = state.enemy && state.enemy.vuln > 0; dealDamage(8); if (v) drawCards(1); } },
-  exploitchain: { desc: '造成 5 点伤害；若目标易伤，再造成 5 点伤害。', play: function () { const v = state.enemy && state.enemy.vuln > 0; dealDamage(5); if (v && state.enemy && state.enemy.hp > 0) dealDamage(5); } },
-  patchverify:  { desc: '移除目标的易伤，获得 10 点护盾并抽 1 张牌。', play: function () { if (state.enemy && state.enemy.vuln > 0) { state.enemy.vuln = 0; log('漏洞已修复，易伤被移除。'); } gainBlock(10); drawCards(1); } },
+  vulnscan:     { desc: '造成 5 点伤害，目标漏洞 +2 层。', play: function () { dealDamage(5); applyVuln(2); } },
+  pocverify:    { desc: '造成 8 点伤害；若目标有漏洞层数，抽 1 张牌。', play: function () { const v = state.enemy && state.enemy.vuln > 0; dealDamage(8); if (v) drawCards(1); } },
+  exploitchain: { desc: '造成 5 点伤害；再造成等同漏洞层数 +2 的伤害。', play: function () { const v = state.enemy ? (state.enemy.vuln || 0) : 0; dealDamage(5); if (state.enemy && state.enemy.hp > 0) dealDamage(v + 2); } },
+  patchverify:  { desc: '移除目标全部漏洞层数，每层换 3 点护盾（至少 8 点），抽 1 张牌。', play: function () { const v = state.enemy ? (state.enemy.vuln || 0) : 0; if (state.enemy) state.enemy.vuln = 0; gainBlock(Math.max(8, v * 3)); drawCards(1); } },
   weaponize:    { cost: 1 },
   redreport:    { desc: '造成 18 点伤害；若击杀目标，获得 1 点行动点并抽 2 张牌。', play: function () { dealDamage(18); if (state.enemy && state.enemy.hp <= 0) { state.energy += 1; drawCards(2); log('红队报告已交付：获得 1 点行动点并抽 2 张牌。'); } } },
 
@@ -1587,15 +1595,16 @@ const UPGRADES = {
   /* —— 新卡：应急处置 —— */
   banip:      { desc: '造成 7 点伤害，使目标虚弱 1 回合。', play: function () { dealDamage(7); applyWeak(1); } },
   physcut:    { desc: '获得 8 点护盾，使目标虚弱 1 回合。', play: function () { gainBlock(8); applyWeak(1); } },
-  socialdb:   { desc: '使目标虚弱 3 回合、易伤 3 回合。', play: function () { applyWeak(3); applyVuln(3); } },
+  socialdb:   { desc: '使目标虚弱 3 回合，漏洞 +3 层。', play: function () { applyWeak(3); applyVuln(3); } },
   emgiso:     { desc: '隔离目标（下一次攻击伤害归零，不叠加）；若目标已虚弱，造成 8 点伤害并抽 1 张牌。', play: function () { const w = state.enemy && state.enemy.weak > 0; applyStun(1); if (w) { dealDamage(8); drawCards(1); } } },
   cutoffhour: { desc: '所有敌人虚弱 2 回合；对原本已虚弱的目标造成 10 点伤害并施加隔离（下一次攻击伤害归零）。', play: function () { if (!Array.isArray(state.enemies)) return; state.enemies.slice().forEach(function (en) { if (!en || en.hp <= 0) return; const wasWeak = en.weak > 0; applyWeak(2, en); if (wasWeak) { applyStun(1, en); dealDamage(10, en); } }); } },
 
   /* —— 新卡：中立通用 —— */
-  bathroom:  { desc: '抽 1 张牌，恢复 4 点生命。', play: function () { drawCards(1); heal(4); } },
-  weekly:    { desc: '抽 3 张牌。', play: function () { drawCards(3); } },
-  teambuild: { desc: '恢复 8 点生命；若场上有伙伴，抽 1 张牌。', play: function () { heal(8); if (Array.isArray(state.companions) && state.companions.length > 0) drawCards(1); } },
-  slacking:  { desc: '抽 2 张牌，获得 1 点行动点。消耗。', play: function () { drawCards(2); state.energy += 1; } }
+  bathroom:  { desc: '抽 1 张牌，警戒 -2。', play: function () { drawCards(1); addAlert(-2); } },
+  weekly:    { desc: '抽 3 张牌，警戒 +2。', play: function () { drawCards(3); addAlert(2); } },
+  teambuild: { desc: '恢复 6 点生命，协同 +1 层；若场上有伙伴，抽 1 张牌。', play: function () { heal(6); addSynergy(1); if (Array.isArray(state.companions) && state.companions.length > 0) drawCards(1); } },
+  slacking:  { desc: '抽 2 张牌，获得 1 点行动点。消耗。', play: function () { drawCards(2); state.energy += 1; } },
+  junk:      { cost: 0, desc: '堵手牌的误报。打出：警戒 -1。消耗。', play: function () { addAlert(-1); } }
 };
 
 /* ---------- 威胁（普通敌人） ---------- */
@@ -1781,6 +1790,47 @@ const ENEMIES = [
   ENEMIES.forEach(function (e) { if (chains[e.name]) e.chain = chains[e.name]; });
 })();
 
+/* ---------- 敌人机制身份：每个普通敌人一种，意图/标签可见、可预判、可对冲 ----------
+   章节越深数值越大；精英在第 2 章起再叠第二种机制（组合出题）。 */
+const ENEMY_MECHS = {
+  '钓鱼邮件': 'pollute', '弱口令爆破': 'growth', '恶意软件': 'summon', '供应链投毒': 'shield',
+  '代码仓库密钥泄露': 'pierce', 'SQL 注入': 'charge', '勒索软件': 'charge', '内部威胁': 'hunter',
+  'APT 长期潜伏': 'cleanse', '0day 爆发': 'pierce', 'DDoS 洪泛': 'shield', '中间人攻击': 'antidraw',
+  '水坑攻击': 'pollute', '云存储桶泄露': 'antidraw', '挖矿木马': 'growth', '深伪社工': 'hunter',
+  '内核提权': 'pierce', 'DNS 劫持': 'healally', '同名热点': 'summon', '固件投毒': 'shield', '僵尸网络': 'summon'
+};
+const MECH_INFO = {
+  shield:   { name: '叠盾',     desc: function (p) { return '每回合开始获得 ' + p + ' 点护盾，先打穿护盾才掉血。'; } },
+  summon:   { name: '召唤',     desc: function () { return '每 2 回合召唤 1 个小怪（有上限），先清小怪还是抢本体？'; } },
+  growth:   { name: '成长',     desc: function (p) { return '每回合攻击 +' + p + '，拖越久越疼，速战速决。'; } },
+  pierce:   { name: '穿透',     desc: function () { return '攻击无视护盾，叠盾没用，靠虚弱/隔离/抢攻。'; } },
+  hunter:   { name: '猎伙伴',   desc: function (p) { return '专打血量最低的伙伴；没有伙伴时对你伤害 +' + p + '。'; } },
+  pollute:  { name: '塞废牌',   desc: function () { return '每 2 回合往你的弃牌堆塞 1 张「误报工单」堵手牌。'; } },
+  charge:   { name: '蓄力',     desc: function () { return '每 3 回合放一次蓄力大招（伤害 ×1.8），意图会提前标红。'; } },
+  healally: { name: '治疗队友', desc: function (p) { return '每回合治疗血量最低的同伴 ' + p + ' 点（落单时治自己一半）。'; } },
+  antidraw: { name: '反制抽牌', desc: function () { return '你一回合抽超过 5 张牌，每多抽 1 张警戒 +1（每回合至多 +2）。'; } },
+  cleanse:  { name: '自净',     desc: function () { return '每回合清除自己 2 层漏洞，漏洞引擎要打爆发别磨。'; } },
+  abyss:    { name: '潜伏',     desc: function () { return '每回合清除自己 2 层漏洞，且攻击 +1，越拖越强。'; } }
+};
+function chapterOfLayer(layer) { return Math.floor((Math.max(1, layer || 1) - 1) / 10) + 1; }
+function mechPowerFor(mech, layer, isBoss) {
+  const ch = chapterOfLayer(layer);
+  if (mech === 'shield') return (isBoss ? 9 : 5) + (ch - 1) * 2;
+  if (mech === 'healally') return 6 + (ch - 1) * 2;
+  if (mech === 'growth') return 2;
+  if (mech === 'hunter') return 3;
+  return 1;
+}
+function applyMech(e, mech, layer) {
+  if (!e || !mech || !MECH_INFO[mech]) return e;
+  e.mech = mech;
+  e.mechPower = mechPowerFor(mech, layer, !!e.isBoss);
+  e.mechName = MECH_INFO[mech].name;
+  e.mechDesc = MECH_INFO[mech].desc(e.mechPower);
+  return e;
+}
+function hasMech(e, mech) { return !!e && (e.mech === mech || e.mech2 === mech); }
+
 /* ---------- 特殊能力 ---------- */
 const AFFIXES = [
   { id: 'tank',   name: '硬化',  desc: '生命值 +35%',          hpMult: 1.35 },
@@ -1793,7 +1843,7 @@ const AFFIXES = [
 /* ---------- Boss ---------- */
 const BOSSES = [
   {
-    name: '赎金之主', tag: 'RANSOM LORD', art: 'king', color: '#f85149', hp: 150,
+    name: '赎金之主', tag: 'RANSOM LORD', art: 'king', color: '#f85149', hp: 130, mech: 'summon',
     moves: [
       { dmg: 9, text: '加密第一批文件，留下勒索信' },
       { dmg: 11, text: '删除卷影副本，断了你的后路' },
@@ -1808,7 +1858,7 @@ const BOSSES = [
     ]
   },
   {
-    name: '深渊运维', tag: 'ABYSS OPS', art: 'abyss', color: '#79c0ff', hp: 150,
+    name: '深渊运维', tag: 'ABYSS OPS', art: 'abyss', color: '#79c0ff', hp: 130, mech: 'abyss',
     moves: [
       { dmg: 9, text: '合法云服务里夹带 C2 心跳' },
       { dmg: 11, text: '横向移动，静默领取域管权限' },
@@ -1823,7 +1873,7 @@ const BOSSES = [
     ]
   },
   {
-    name: '零日公爵', tag: 'ZERO-DAY DUKE', art: 'duke', color: '#ffa657', hp: 150,
+    name: '零日公爵', tag: 'ZERO-DAY DUKE', art: 'duke', color: '#ffa657', hp: 130, mech: 'pierce',
     moves: [
       { dmg: 10, text: '一枚全新的 0day 被打了出来' },
       { dmg: 12, text: '内存马无文件落地，EDR 沉默' },
@@ -1838,7 +1888,7 @@ const BOSSES = [
     ]
   },
   {
-    name: '合规审判官', tag: 'COMPLIANCE AUDITOR', art: 'auditor', color: '#ffd479', hp: 150,
+    name: '合规审判官', tag: 'COMPLIANCE AUDITOR', art: 'auditor', color: '#ffd479', hp: 130, mech: 'pollute',
     moves: [
       { dmg: 9, text: '翻出三年前的等保差距项' },
       { dmg: 11, text: '点名要你现场提交整改报告' },
@@ -1853,7 +1903,7 @@ const BOSSES = [
     ]
   },
   {
-    name: '供应链幽灵', tag: 'SUPPLY CHAIN PHANTOM', art: 'phantom', color: '#3fb950', hp: 150,
+    name: '供应链幽灵', tag: 'SUPPLY CHAIN PHANTOM', art: 'phantom', color: '#3fb950', hp: 130, mech: 'shield',
     moves: [
       { dmg: 9, text: '在开源依赖里埋下一个后门' },
       { dmg: 11, text: '污染构建流水线，带毒上线' },
@@ -2052,23 +2102,23 @@ const ROLES = {
     id: 'ir', name: '应急响应工程师', tag: 'IR ENGINEER', color: '#58a6ff',
     desc: '前线救火。血厚、能控场，擅长把事故按在隔离区里。',
     hp: 115, energy: 1, relics: [],
-    passive: '值守本能', passiveDesc: '每回合开始时额外获得 2 点护盾。',
+    passive: '值守本能', passiveDesc: '开局防线 1 层；每回合开始时额外获得 2 点护盾。',
     mainArch: 'ctrl', subArch: 'fort',
-    cards: ['ban', 'ban', 'patch', 'patch', 'audit', 'stopbl', 'stopbl', 'baseline', 'physcut', 'emgiso']
+    cards: ['ban', 'ban', 'patch', 'patch', 'audit', 'stopbl', 'banip', 'baseline', 'physcut', 'emgiso']
   },
   red: {
     id: 'red', name: '渗透测试工程师', tag: 'PENTESTER', color: '#f0883e',
-    desc: '以攻代守。开局自动挂易伤，靠漏洞和行动点爆发打穿对面。',
+    desc: '以攻代守。开局给目标叠漏洞层数，靠漏洞和行动点爆发打穿对面。',
     hp: 88, energy: 1, relics: ['energydrink'],
-    passive: '漏洞嗅觉', passiveDesc: '每场战斗的第一回合，自动使当前目标易伤 2 回合。',
+    passive: '漏洞嗅觉', passiveDesc: '每场战斗的第一回合，自动使当前目标漏洞 +3 层。',
     mainArch: 'vuln', subArch: 'energy',
     cards: ['ban', 'ban', 'patch', 'patch', 'audit', 'stopbl', 'vulnscan', 'vulnscan', 'pocverify', 'overclock']
   },
   arch: {
     id: 'arch', name: '安全架构师', tag: 'ARCHITECT', color: '#3fb950',
-    desc: '体系作战。自带 SIEM，伙伴牌费用 -1，靠设备与外包团队滚优势。',
+    desc: '体系作战。自带 SIEM，开局协同 2 层，伙伴费用 -1，靠团队滚优势。',
     hp: 100, energy: 1, relics: ['siem'],
-    passive: '体系设计', passiveDesc: '你的伙伴牌费用 -1。',
+    passive: '体系设计', passiveDesc: '开局协同 2 层；你的伙伴牌费用 -1。',
     mainArch: 'buy', subArch: 'fort',
     cards: ['ban', 'ban', 'patch', 'patch', 'audit', 'stopbl', 'honey', 'p_firewall', 'p_wafcloud', 'acceptance']
   }
@@ -2079,7 +2129,7 @@ const ENVS = {
   none: { id: 'none', name: '常规夜班', desc: '没有额外环境效果。' },
   rush: { id: 'rush', name: '周一早高峰', desc: '普通层至少 2 个威胁；卡牌奖励按精英档稀有度权重。', minEnemies: 2, rewardEliteWeights: true },
   hw: { id: 'hw', name: '护网行动', desc: '每回合额外 +1 警戒；商店 8 折。', alertPerTurn: 2, shopDiscount: 0.8 },
-  freeze: { id: 'freeze', name: '预算冻结', desc: '每次申请经费固定砍半；商店 7 折。', budgetCut: true, shopDiscount: 0.7 },
+  freeze: { id: 'freeze', name: '预算冻结', desc: '申请经费 -20%；商店 7 折。', budgetCut: true, shopDiscount: 0.7 },
   overtime: { id: 'overtime', name: '通宵值班', desc: '每场战斗第一回合额外 +1 行动点；最大生命 -10。', firstTurnEnergy: 1, maxHpPenalty: 10 },
   outsource: { id: 'outsource', name: '外包驻场', desc: '每场战斗开始时，免费召唤 1 个随机前排伙伴。', freeCompanion: true },
   audit: { id: 'audit', name: '等保突击', desc: '卡牌奖励至少 1 张史诗以上；BOSS 生命 +25%。', epicGuarantee: true, bossHpMul: 1.25 },
@@ -2375,6 +2425,8 @@ const DEFAULT_UNLOCKED_CARDS = [
   'vuln', 'nmap', 'honeytoken', 'threatintel', 'dlp', 'epp',
   'patchmgr', 'ddosclean', 'backup', 'sitaware',
   'denoise', 'triage', 'alertgrade', 'allalert', 'stormeye',
+  'p_firewall', 'p_ids', 'p_wafcloud', 'p_edr', 'p_honeynet', 'p_soc', 'p_bastion', 'p_zt',
+  'hunt', 'redtime', 'dengbao', 'denydefault', 'shifts', 'weaponize', 'redreport', 'superclock', 'cutoffhour',
   'baseline', 'minperim', 'waflog', 'tracecounter',
   'renewal', 'onsitepro', 'acceptance', 'vendorsummit', 'multivendor',
   'vulnscan', 'pocverify', 'exploitchain', 'patchverify',
@@ -2518,7 +2570,7 @@ function buyUpgrade(id) {
   render();
 }
 function metaCardCount() {
-  return Object.keys(CARDS).filter(function (id) { return isCardUnlocked(id); }).length;
+  return Object.keys(CARDS).filter(function (id) { return id !== 'junk' && isCardUnlocked(id); }).length;
 }
 function metaRelicCount() {
   return Object.keys(RELICS).filter(function (id) { return isRelicUnlocked(id); }).length;
@@ -2529,7 +2581,7 @@ function openMeta(tab) {
   render();
 }
 function setMetaTab(tab) {
-  if (tab !== 'cards' && tab !== 'relics' && tab !== 'upgrades') return;
+  if (tab !== 'cards' && tab !== 'relics' && tab !== 'upgrades' && tab !== 'stats') return;
   metaView = tab;
   sound('click');
   render();
@@ -2603,7 +2655,7 @@ function saveGame() {
       drawPile: state.drawPile.map(serCard),
       hand: state.hand.map(serCard),
       discard: state.discard.map(serCard),
-      nodes: (state.nodes || []).map(function (n) { return { id: n.id, up: n.upgraded ? 1 : 0, spent: !!n.spent }; }),
+      nodes: (state.nodes || []).map(function (n) { return { id: n.id, up: n.upgraded ? 1 : 0, spent: !!n.spent, overclocked: !!n.overclocked }; }),
       infraDeployedThisTurn: state.infraDeployedThisTurn || 0,
       systems: Array.isArray(state.systems) ? state.systems.slice() : [],
       policies: Array.isArray(state.policies) ? state.policies.slice() : [],
@@ -2642,6 +2694,20 @@ function saveGame() {
       map: state.map || null,
       env: state.env || '',
       asc: state.asc || 0,
+      synergyStacks: state.synergyStacks || 0,
+      fortStacks: state.fortStacks || 0,
+      pendingDraw: state.pendingDraw || 0,
+      pendingEnergy: state.pendingEnergy || 0,
+      drawnThisTurn: state.drawnThisTurn || 0,
+      antiDrawAlertThisTurn: state.antiDrawAlertThisTurn || 0,
+      battleEnemyCount: state.battleEnemyCount || 0,
+      shopTrimCount: state.shopTrimCount || 0,
+      shopTrimPick: !!state.shopTrimPick,
+      pendingVictory: !!state.pendingVictory,
+      endless: !!state.endless,
+      victorySettled: !!state.victorySettled,
+      settled: !!state.settled,
+      lastGain: state.lastGain || 0,
       runStats: normalizeRunStats(state.runStats)
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -2676,7 +2742,17 @@ function loadGameFromRaw(raw) {
       enemy.regen = enemy.regen || 0;
       enemy.leech = enemy.leech || 0;
       enemy.moveIdx = enemy.moveIdx || 0;
+      enemy.block = enemy.block || 0;
+      enemy.growth = enemy.growth || 0;
+      enemy.actCount = enemy.actCount || 0;
+      enemy.summons = enemy.summons || 0;
       if (!Array.isArray(enemy.affixNames)) enemy.affixNames = [];
+      if (!enemy.mech && !enemy.isMinion) {
+        const baseName = String(enemy.name || '').replace(/^精英 · /, '');
+        const bossTpl = BOSSES.find(function (b) { return b.name === enemy.name; });
+        const mech = bossTpl ? bossTpl.mech : ENEMY_MECHS[baseName];
+        if (mech) applyMech(enemy, mech, d.layer || 1);
+      }
     }
     let targetIdx = typeof d.targetIdx === 'number' ? d.targetIdx : 0;
     if (targetIdx < 0) targetIdx = 0;
@@ -2701,6 +2777,7 @@ function loadGameFromRaw(raw) {
       }).map(function (x) {
         const node = deserCard(x);
         node.spent = !!x.spent;
+        node.overclocked = !!x.overclocked;
         return node;
       }),
       infraDeployedThisTurn: typeof d.infraDeployedThisTurn === 'number' ? d.infraDeployedThisTurn : 0,
@@ -2714,7 +2791,7 @@ function loadGameFromRaw(raw) {
       targetIdx: targetIdx,
       turns: d.turns || 0,
       log: Array.isArray(d.log) ? d.log : [],
-      phase: (d.phase === 'reward' || d.phase === 'trim' || d.phase === 'event' || d.phase === 'eventResult' || d.phase === 'shop' || d.phase === 'campfire' || d.phase === 'map') ? d.phase : 'player',
+      phase: (d.phase === 'reward' || d.phase === 'trim' || d.phase === 'event' || d.phase === 'eventResult' || d.phase === 'shop' || d.phase === 'campfire' || d.phase === 'map' || d.phase === 'victory') ? d.phase : 'player',
       rewardChoices: Array.isArray(d.rewardChoices) ? d.rewardChoices.filter(function (ch) {
         if (!ch) return false;
         if (ch.kind === 'relic') return !!RELICS[ch.id];
@@ -2767,6 +2844,21 @@ function loadGameFromRaw(raw) {
       map: (d.map && Array.isArray(d.map.rows) && d.map.rows.length > 0) ? d.map : null,
       env: (typeof d.env === 'string' && ENVS[d.env]) ? d.env : '',
       asc: typeof d.asc === 'number' ? d.asc : 0,
+      synergyStacks: typeof d.synergyStacks === 'number' ? d.synergyStacks : 0,
+      fortStacks: typeof d.fortStacks === 'number' ? d.fortStacks : 0,
+      pendingDraw: typeof d.pendingDraw === 'number' ? d.pendingDraw : 0,
+      pendingEnergy: typeof d.pendingEnergy === 'number' ? d.pendingEnergy : 0,
+      drawnThisTurn: typeof d.drawnThisTurn === 'number' ? d.drawnThisTurn : 0,
+      antiDrawAlertThisTurn: typeof d.antiDrawAlertThisTurn === 'number' ? d.antiDrawAlertThisTurn : 0,
+      battleEnemyCount: typeof d.battleEnemyCount === 'number' ? d.battleEnemyCount : enemyList.length,
+      shopTrimCount: typeof d.shopTrimCount === 'number' ? d.shopTrimCount : 0,
+      shopTrimPick: !!d.shopTrimPick,
+      /* 旧存档兼容：已越过 30 层的进行中无尽局直接视为无尽；正停在 30 层 BOSS 奖励的补通关标记 */
+      pendingVictory: !!d.pendingVictory || (d.phase === 'reward' && d.layer === 30 && d.floorKind === 'boss' && !d.endless),
+      endless: !!d.endless || (typeof d.layer === 'number' && d.layer > 30),
+      victorySettled: !!d.victorySettled,
+      settled: !!d.settled,
+      lastGain: typeof d.lastGain === 'number' ? d.lastGain : 0,
       runStats: normalizeRunStats(d.runStats)
     };
 
@@ -2961,6 +3053,30 @@ function enemyWillAttack() {
 function alertBonus() {
   return Math.floor((state.alert || 0) / 3);
 }
+/* 警戒档位（风险货币）：警戒越高你打得越疼、抽得越多，但敌人也更疼，
+   涨满触发误报风暴。主动涨警戒（机房超频/卡牌）换爆发，降警戒卡是真取舍。 */
+function alertTier() { return Math.min(3, Math.floor(((state && state.alert) || 0) / 3)); }
+function alertDamageBonus() { return alertTier() * 2; }
+function alertTierLabel() {
+  const t = alertTier();
+  if (t >= 3) return '伤害 +6 · 抽 +1 · 行动 +1';
+  if (t === 2) return '伤害 +4 · 抽 +1';
+  if (t === 1) return '伤害 +2';
+  return '平稳';
+}
+/* 成长引擎层数：协同（伙伴触发增效）/ 防线（回合结束保留护盾），上限 10 层 */
+function addSynergy(n) {
+  if (!state || !(n > 0)) return;
+  const before = state.synergyStacks || 0;
+  state.synergyStacks = Math.min(10, before + n);
+  if (state.synergyStacks > before) log('协同 ' + state.synergyStacks + ' 层（伙伴效果 +' + Math.floor(state.synergyStacks / 3) + '）。');
+}
+function addFort(n) {
+  if (!state || !(n > 0)) return;
+  const before = state.fortStacks || 0;
+  state.fortStacks = Math.min(10, before + n);
+  if (state.fortStacks > before) log('防线 ' + state.fortStacks + ' 层（回合结束保留 ' + state.fortStacks + ' 点护盾）。');
+}
 function enemyChainBonus(e) {
   if (!e || !e.chain || !state || !Array.isArray(state.enemies)) return 0;
   let n = 0;
@@ -2987,7 +3103,9 @@ function addAlert(n, silent) {
     state.alert = 0;
     if (state.runStats) state.runStats.storms++;
     const stormTaken = loseHp(ALERT_STORM_DMG, '误报风暴（警戒过载）');
-    log('误报风暴！警戒过载，你受到 ' + stormTaken + ' 点伤害，警戒清零。');
+    state.pendingDraw = (state.pendingDraw || 0) + 2;
+    state.pendingEnergy = (state.pendingEnergy || 0) + 1;
+    log('误报风暴！你受到 ' + stormTaken + ' 点伤害，警戒清零；全员被叫醒，下回合抽 +2、行动点 +1。');
     sound('enemy');
     if (stormTaken > 0) fx('hurt', stormTaken);
     if (state.hp <= 0) gameOver();
@@ -2999,15 +3117,20 @@ function applyBudget() {
   const base = 24 + state.layer * 3;
   let gain = base;
   let extra = '';
-  const roll = currentEnv().budgetCut ? 0 : Math.random();
-  if (roll < 0.35) {
-    gain = Math.ceil(base * 0.5);
-    extra = ' 大老板批注：「' + BIG_BOSS_QUOTES[rand(BIG_BOSS_QUOTES.length)] + '」申请砍半。';
-  } else if (roll < 0.5) {
-    gain = Math.ceil(base * 1.3);
-    extra = ' 大老板难得大方：「这次要过等保，多批了一点。」';
+  if (currentEnv().budgetCut) {
+    gain = Math.ceil(base * 0.8);
+    extra = ' 预算冻结期，固定打八折。';
   } else {
-    extra = ' 这次大老板居然没砍价，全额批复。';
+    const roll = Math.random();
+    if (roll < 0.2) {
+      gain = Math.ceil(base * 0.8);
+      extra = ' 大老板批注：「' + BIG_BOSS_QUOTES[rand(BIG_BOSS_QUOTES.length)] + '」少批了两成。';
+    } else if (roll < 0.5) {
+      gain = Math.ceil(base * 1.3);
+      extra = ' 大老板难得大方：「这次要过等保，多批了一点。」';
+    } else {
+      extra = ' 全额批复。';
+    }
   }
   state.budget = (state.budget || 0) + gain;
   log('你向大老板递交了值班经费申请，批复：+' + gain + ' 预算（当前 ' + state.budget + '）。' + extra);
@@ -3027,14 +3150,23 @@ function dealDamage(n, targetEnemy) {
   if (!state || state.hp <= 0 || state.phase === 'gameover') return;
   const e = targetEnemy || state.enemy;
   if (!e || e.hp <= 0) return;
-  let dmg = n + (state.attackBonus || 0);
-  if (e.vuln > 0) dmg = Math.floor(dmg * 1.5);
-  if (e.vuln > 0 && hasRelic('huntplatform')) dmg = Math.floor(dmg * 1.25);
+  let dmg = n + (state.attackBonus || 0) + alertDamageBonus();
+  if (e.vuln > 0) {
+    let mult = 1 + 0.12 * Math.min(12, e.vuln);
+    if (hasRelic('huntplatform')) mult += 0.12;
+    dmg = Math.floor(dmg * mult);
+  }
+  let absorbed = 0;
+  if (e.block > 0 && dmg > 0) {
+    absorbed = Math.min(e.block, dmg);
+    e.block -= absorbed;
+    dmg -= absorbed;
+  }
   e.hp = Math.max(0, e.hp - dmg);
-  log('→ 对「' + e.name + '」造成 ' + dmg + ' 点伤害。');
+  log('→ 对「' + e.name + '」造成 ' + dmg + ' 点伤害' + (absorbed > 0 ? '（护盾吸收 ' + absorbed + '）' : '') + '。');
   sound('hit');
   fx('hit', dmg, enemyFxMeta(e));
-  if (e.hp > 0 && e.thorns > 0) {
+  if (dmg > 0 && e.hp > 0 && e.thorns > 0) {
     const thornTaken = loseHp(e.thorns, '「' + e.name + '」的荆棘反伤');
     if (thornTaken > 0) {
       log('「' + e.name + '」荆棘反伤，你受到 ' + thornTaken + ' 点伤害。');
@@ -3084,6 +3216,7 @@ function heal(n, silent) {
 }
 function drawCards(n) {
   for (let i = 0; i < n; i++) {
+    if (!state || state.hp <= 0 || state.phase === 'gameover') break;
     if (state.hand.length >= 10) break;
     if (state.drawPile.length === 0) {
       if (state.discard.length === 0) break;
@@ -3092,7 +3225,24 @@ function drawCards(n) {
       log('牌堆见底，弃牌堆洗回。');
     }
     state.hand.push(state.drawPile.pop());
+    state.drawnThisTurn = (state.drawnThisTurn || 0) + 1;
+    if (state.drawnThisTurn > 5 && (state.antiDrawAlertThisTurn || 0) < 2 &&
+        Array.isArray(state.enemies) && state.enemies.some(function (en) { return en && en.hp > 0 && hasMech(en, 'antidraw'); })) {
+      state.antiDrawAlertThisTurn = (state.antiDrawAlertThisTurn || 0) + 1;
+      log('反制抽牌：抽太多被盯上了，警戒 +1。');
+      addAlert(1, true);
+    }
   }
+}
+function discardHandRedraw() {
+  if (!state || !Array.isArray(state.hand)) return;
+  const n = state.hand.length;
+  if (n > 0) {
+    state.discard.push.apply(state.discard, state.hand);
+    state.hand = [];
+  }
+  log('密钥轮换：弃掉 ' + n + ' 张手牌，重新抽 ' + (n + 1) + ' 张。');
+  drawCards(n + 1);
 }
 function drawUpTo(n) {
   const need = n - state.hand.length;
@@ -3122,11 +3272,15 @@ function applyStun(n, targetEnemy) {
 }
 function applyVuln(n, targetEnemy) {
   const e = targetEnemy || state.enemy;
-  if (!e) return;
-  e.vuln += n;
-  log('「' + e.name + '」被标记易伤，接下来 ' + n + ' 回合受到的伤害 +50%。');
+  if (!e || e.hp <= 0) return;
+  e.vuln = Math.min(12, (e.vuln || 0) + n);
+  log('「' + e.name + '」漏洞 ' + e.vuln + ' 层（受伤 +' + (e.vuln * 12) + '%）。');
   sound('debuff');
-  fx('debuff', '易伤', enemyFxMeta(e));
+  fx('debuff', '漏洞 ×' + e.vuln, enemyFxMeta(e));
+}
+function applyVulnAll(n) {
+  if (!Array.isArray(state.enemies)) return;
+  state.enemies.slice().forEach(function (e) { if (e && e.hp > 0) applyVuln(n, e); });
 }
 function applyWeakAll(n) {
   if (!Array.isArray(state.enemies)) return;
@@ -3177,7 +3331,7 @@ function enemyTargetType(move) {
   if (move && move.target === 'all') return 'all';
   return 'front';
 }
-function enemyTargetInfo(move) {
+function enemyTargetInfo(move, e) {
   if (!move || !(move.dmg > 0)) return null;
   const type = enemyTargetType(move);
   const alive = [];
@@ -3201,7 +3355,11 @@ function enemyTargetInfo(move) {
     };
   }
   if (!alive.length) {
-    return { type: 'front', label: '你', note: '没有前排伙伴', partnerIndexes: [] };
+    return { type: 'front', label: '你', note: hasMech(e, 'hunter') ? '没有伙伴，伤害 +' + (e.mechPower || 3) : '没有前排伙伴', partnerIndexes: [] };
+  }
+  if (hasMech(e, 'hunter')) {
+    const weak = alive.slice().sort(function (a, b) { return a.comp.hp - b.comp.hp; })[0];
+    return { type: 'front', label: '残血伙伴「' + weak.name + '」', note: '猎伙伴 · ' + weak.comp.hp + '/' + weak.comp.maxHp, partnerIndexes: [weak.idx] };
   }
   const d = alive[0];
   return { type: 'front', label: '伙伴「' + d.name + '」', note: '最前排 · ' + d.comp.hp + '/' + d.comp.maxHp, partnerIndexes: [d.idx] };
@@ -3212,7 +3370,7 @@ function enemyTargetedPartnerCounts() {
   state.enemies.forEach(function (e) {
     if (!e || e.hp <= 0 || e.stun > 0) return;
     const mv = enemyNextMove(e);
-    const info = enemyTargetInfo(mv);
+    const info = enemyTargetInfo(mv, e);
     if (!info) return;
     info.partnerIndexes.forEach(function (i) { counts[i] = (counts[i] || 0) + 1; });
   });
@@ -3231,41 +3389,45 @@ function summonCompanion(id) {
     state.companions.push({ id: id, hp: hpm, maxHp: hpm, block: 0 });
   } else state.companions.push({ id: id });
   log('伙伴「' + t.name + '」已就位：' + t.desc);
+  addSynergy(1);
   sound('reward');
   fx('partner', id);
   coachOnce('partner', '<b>伙伴</b>会替你挨打。把防御牌拖到它身上能给它加护盾。');
 }
 function triggerCompanions() {
-  if (!Array.isArray(state.companions)) return;
-  state.companions.forEach(function (cmp, ci) {
+  if (!Array.isArray(state.companions) || state.companions.length === 0) return;
+  const bonus = Math.floor((state.synergyStacks || 0) / 3);
+  state.companions.slice().forEach(function (cmp, ci) {
     const t = COMPANIONS[cmp.id];
     if (!t) return;
     if (cmp.maxHp && cmp.hp <= 0) return;
+    const v = t.value + bonus;
     if (t.effect === 'block') {
-      gainBlock(t.value, true);
-      log('伙伴「' + t.name + '」展开：获得 ' + t.value + ' 点护盾。');
-      fx('block', t.value);
+      gainBlock(v, true);
+      log('伙伴「' + t.name + '」展开：获得 ' + v + ' 点护盾。');
+      fx('block', v);
     } else if (t.effect === 'draw') {
       drawCards(t.value);
       log('伙伴「' + t.name + '」提供情报：抽 ' + t.value + ' 张牌。');
     } else if (t.effect === 'damage') {
-      fx('beam', t.value, Object.assign({ partnerIndex: ci }, enemyFxMeta(state.enemy)));
-      dealDamage(t.value);
-      log('伙伴「' + t.name + '」主动反制：造成 ' + t.value + ' 点伤害。');
+      fx('beam', v, Object.assign({ partnerIndex: ci }, enemyFxMeta(state.enemy)));
+      dealDamage(v);
+      log('伙伴「' + t.name + '」主动反制：造成 ' + v + ' 点伤害。');
     } else if (t.effect === 'both') {
-      gainBlock(t.value, true);
-      fx('beam', t.value, Object.assign({ partnerIndex: ci }, enemyFxMeta(state.enemy)));
-      dealDamage(t.value);
-      log('伙伴「' + t.name + '」展开：获得 ' + t.value + ' 点护盾并造成 ' + t.value + ' 点伤害。');
+      gainBlock(v, true);
+      fx('beam', v, Object.assign({ partnerIndex: ci }, enemyFxMeta(state.enemy)));
+      dealDamage(v);
+      log('伙伴「' + t.name + '」展开：获得 ' + v + ' 点护盾并造成 ' + v + ' 点伤害。');
     } else if (t.effect === 'heal') {
-      heal(t.value, true);
+      heal(v, true);
       if (t.id === 'soc') addAlert(-1, true);
-      log('伙伴「' + t.name + '」修复：恢复 ' + t.value + ' 点生命。');
+      log('伙伴「' + t.name + '」修复：恢复 ' + v + ' 点生命。');
     } else if (t.effect === 'energy') {
       state.energy += t.value;
       log('伙伴「' + t.name + '」提供行动点：+ ' + t.value + '。');
     }
   });
+  addSynergy(1);
 }
 
 /* ---------- 牌与卡组 ---------- */
@@ -3314,7 +3476,18 @@ function canAffordCard(cost) { return cost <= maxSpendableEnergy(); }
 function tapInfra(index) {
   if (!state || state.phase !== 'player') return;
   const n = state.nodes && state.nodes[index];
-  if (!n || n.spent) return;
+  if (!n) return;
+  if (n.spent) {
+    /* 超频：已用过的机房再点一次，警戒 +2 换 +1 行动点（每台每回合一次） */
+    if (n.overclocked) return;
+    n.overclocked = true;
+    state.energy = (state.energy || 0) + 1;
+    log('超频「' + n.name + '」：+1 行动点，警戒 +2。');
+    sound('click');
+    addAlert(2);
+    render();
+    return;
+  }
   n.spent = true;
   const out = infraOutput(n);
   state.energy = (state.energy || 0) + out;
@@ -3462,6 +3635,8 @@ function playCard(index, targetIdx, partnerIdx) {
   }
   if (firstStrike) state.attackBonus = Math.max(0, (state.attackBonus || 0) - 4);
   if (card.type === 'attack') state.attackPlayedThisTurn = true;
+  if (!diedMidCard && card.type === 'defense') addFort(1);
+  if (!diedMidCard && (card.type === 'person' || card.type === 'system' || card.type === 'policy')) addSynergy(1);
   state._blockTargetIdx = null; /* 护盾目标保留到回合结束，连续给同一伙伴加盾不用重选 */
   state.cardsPlayedThisTurn = (state.cardsPlayedThisTurn || 0) + 1;
   if (state.runStats) state.runStats.cardsPlayed++;
@@ -3493,16 +3668,15 @@ function useTool(index) {
 
 /* ---------- 层与敌人 ---------- */
 /* 成长曲线（生命与伤害共用一条，分段放缓）：
-   第 1 章每层 +12%，之后每层 +8%。旧公式伤害每层 +30%，
-   第 20 层约 6.7 倍，压力全靠一回合打穿；新公式第 20 层约 2.88 倍，
-   压力来自持续消耗。BOSS 在此基础上做归一化（见 bossHpScale/bossDmgScale），
+   第 1 章每层 +9%，之后每层 +6%。治疗稀缺化后压力来自持续消耗，
+   不靠一回合打穿。BOSS 在此基础上做归一化（见 bossHpScale/bossDmgScale），
    保证后期 BOSS 不弱于同章精英、也不靠血量磨人。 */
 function layerScale(layer) {
   const n = Math.max(0, (layer || 1) - 1);
-  return 1 + Math.min(n, 9) * 0.12 + Math.max(0, n - 9) * 0.08;
+  return 1 + Math.min(n, 9) * 0.09 + Math.max(0, n - 9) * 0.06;
 }
-function bossHpScale(layer) { return 0.72 + 0.28 * layerScale(layer); }
-function bossDmgScale(layer) { return 0.62 + 0.38 * layerScale(layer); }
+function bossHpScale(layer) { return 0.66 + 0.26 * layerScale(layer); }
+function bossDmgScale(layer) { return 0.55 + 0.33 * layerScale(layer); }
 /* 设备奖励层：普通战斗在第 3/6/9… 层打赢选设备（地图节点会提前标注），
    精英始终四选一卡牌、BOSS 始终给设备，不再有隐藏规则。 */
 function isDeviceRewardLayer(layer) { return layer % 3 === 0; }
@@ -3531,7 +3705,7 @@ function generateMap(chapter) {
   /* 本章特殊节点清单（数量带随机，章节越深精英/事件越多） */
   const specials = [];
   const addSpecial = function (type, count, minRow, maxRow) {
-    for (let i = 0; i < count; i++) specials.push({ type: type, minRow: minRow, maxRow: maxRow });
+    for (let i = 0; i < count; i++) specials.push({ type: type, minRow: minRow, maxRow: maxRow, guaranteed: i === 0 });
   };
   addSpecial('elite', ch === 1 ? 2 : 2 + (Math.random() < 0.5 ? 1 : 0), ch === 1 ? 3 : 2, 8);
   addSpecial('shop', 1 + (Math.random() < 0.4 ? 1 : 0), 2, 8);
@@ -3563,7 +3737,9 @@ function generateMap(chapter) {
   };
   /* 先放精英并强制一行「精英 + 另一个特殊」同行，形成风险-收益抉择 */
   const elites = specials.filter(function (sp) { return sp.type === 'elite'; });
-  const others = shuffle(specials.filter(function (sp) { return sp.type !== 'elite'; }));
+  /* 保证类节点（每种第一个）优先落位，避免随机挤占导致商店/休息等保证项缺席 */
+  const others = shuffle(specials.filter(function (sp) { return sp.type !== 'elite' && sp.guaranteed; }))
+    .concat(shuffle(specials.filter(function (sp) { return sp.type !== 'elite' && !sp.guaranteed; })));
   let eliteWithSpecialRow = -1;
   elites.forEach(function (sp) {
     const rows = shuffle([2, 3, 4, 5, 6, 7, 8].filter(function (r) { return canPlace(sp, r, false); }));
@@ -3672,17 +3848,16 @@ function makeFloor(layer, kindOverride) {
     /* 难度等级与本局规则的生命加成改加算并封顶 ×1.8，避免乘算成血牛 */
     const hpExtra = Math.min(1.8, 1 + (ascHpMul() - 1) + ((currentEnv().bossHpMul || 1) - 1));
     const hp = Math.round(tpl.hp * bossHpScale(layer) * hpExtra);
-    return {
-      floorKind: kind,
-      enemy: {
-        name: tpl.name, tag: tpl.tag, art: tpl.art, color: tpl.color,
-        hp: hp, maxHp: hp,
-        moves: scaleMoves(tpl.moves, bossDmgScale(layer) * ascDmgMul()),
-        rageMoves: scaleMoves(tpl.rageMoves, bossDmgScale(layer) * ascDmgMul()),
-        moveIdx: 0, weak: 0, stun: 0, vuln: 0, thorns: 0, regen: 0, leech: 0,
-        isElite: false, isBoss: true, enraged: false, affixNames: []
-      }
+    const bossEnemy = {
+      name: tpl.name, tag: tpl.tag, art: tpl.art, color: tpl.color,
+      hp: hp, maxHp: hp, block: 0, growth: 0, actCount: 0, summons: 0,
+      moves: scaleMoves(tpl.moves, bossDmgScale(layer) * ascDmgMul()),
+      rageMoves: scaleMoves(tpl.rageMoves, bossDmgScale(layer) * ascDmgMul()),
+      moveIdx: 0, weak: 0, stun: 0, vuln: 0, thorns: 0, regen: 0, leech: 0,
+      isElite: false, isBoss: true, enraged: false, affixNames: []
     };
+    applyMech(bossEnemy, tpl.mech, layer);
+    return { floorKind: kind, enemy: bossEnemy };
   }
 
   if (kind === 'elite') {
@@ -3702,16 +3877,22 @@ function makeFloor(layer, kindOverride) {
       if (a.leech) leech += a.leech;
     }
     const hp = Math.round(tpl.hp * scale * hpMult * ascHpMul());
-    return {
-      floorKind: kind,
-      enemy: {
-        name: '精英 · ' + tpl.name, tag: tpl.tag, art: tpl.art, color: tpl.color,
-        hp: hp, maxHp: hp,
-        moves: scaleMoves(tpl.moves, scale * dmgMult * ascDmgMul()),
-        moveIdx: 0, weak: 0, stun: 0, vuln: 0, thorns: thorns, regen: regen, leech: leech,
-        isElite: true, isBoss: false, enraged: false, affixNames: names
-      }
+    const eliteEnemy = {
+      name: '精英 · ' + tpl.name, tag: tpl.tag, art: tpl.art, color: tpl.color,
+      hp: hp, maxHp: hp, block: 0, growth: 0, actCount: 0, summons: 0,
+      moves: scaleMoves(tpl.moves, scale * dmgMult * ascDmgMul()),
+      moveIdx: 0, weak: 0, stun: 0, vuln: 0, thorns: thorns, regen: regen, leech: leech,
+      isElite: true, isBoss: false, enraged: false, affixNames: names
     };
+    applyMech(eliteEnemy, ENEMY_MECHS[tpl.name], layer);
+    if (chapterOfLayer(layer) >= 2) {
+      const mechPool = Object.keys(MECH_INFO).filter(function (m) { return m !== 'abyss' && m !== eliteEnemy.mech; });
+      const m2 = mechPool[rand(mechPool.length)];
+      eliteEnemy.mech2 = m2;
+      eliteEnemy.mech2Name = MECH_INFO[m2].name;
+      eliteEnemy.mech2Desc = MECH_INFO[m2].desc(mechPowerFor(m2, layer, false));
+    }
+    return { floorKind: kind, enemy: eliteEnemy };
   }
 
   /* 普通战斗走 makeNormalEnemies；这里只兜底返回空敌人 */
@@ -3749,13 +3930,15 @@ function makeNormalEnemies(layer) {
     used[idx] = true;
     const tpl = ENEMIES[idx];
     const hp = Math.max(8, Math.round(tpl.hp * scale * hpMult * ascHpMul() * NORMAL_HP_MULT));
-    arr.push({
+    const normalEnemy = {
       name: tpl.name, tag: tpl.tag, art: tpl.art, color: tpl.color,
-      hp: hp, maxHp: hp,
+      hp: hp, maxHp: hp, block: 0, growth: 0, actCount: 0, summons: 0,
       moves: scaleMoves(tpl.moves, scale * dmgMult * ascDmgMul() * NORMAL_DMG_MULT),
       moveIdx: 0, weak: 0, stun: 0, vuln: 0, thorns: 0, regen: 0, leech: 0,
       isElite: false, isBoss: false, enraged: false, affixNames: []
-    });
+    };
+    applyMech(normalEnemy, ENEMY_MECHS[tpl.name], layer);
+    arr.push(normalEnemy);
   }
   return arr;
 }
@@ -3797,6 +3980,13 @@ function startBattle(forceKind) {
   state.energyPenalty = 0;
   state.attackBonus = 0;
   state.alert = 0;
+  state.synergyStacks = state.roleId === 'arch' ? 2 : 0;
+  state.fortStacks = state.roleId === 'ir' ? 1 : 0;
+  state.pendingDraw = 0;
+  state.pendingEnergy = 0;
+  state.drawnThisTurn = 0;
+  state.antiDrawAlertThisTurn = 0;
+  state.battleEnemyCount = enemies.length;
 
   if (currentEnv().freeCompanion) {
     const front = ['firewall', 'wafcloud', 'edr', 'honeynet', 'zt'];
@@ -3811,6 +4001,7 @@ function startBattle(forceKind) {
   guaranteeOpeningInfra();
   if (state.floorKind === 'elite') coachOnce('elite', '精英更强，但奖励四选一。点它身上的标签能看特殊能力。');
   if (state.cards.some(function (c) { return c.id === 'allalert'; })) coachOnce('allalert', '<b>全量警戒</b>：警戒越高，打得越疼。');
+  coachOnce('engines', '<b>三条引擎</b>：漏洞层数让敌人越打越疼，协同让伙伴越触发越强，防线每层回合结束保留 1 护盾。警戒越高你也越强，但涨满会挨风暴。');
   if (state.floorKind === 'boss') sound('boss');
   startPlayerTurn();
 }
@@ -3833,7 +4024,9 @@ function startPlayerTurn() {
   state.nextDiscount = null;
   state.blockGainedThisTurn = 0;
   state.retainHalf = false;
-  if (Array.isArray(state.nodes)) state.nodes.forEach(function (n) { n.spent = false; });
+  state.drawnThisTurn = 0;
+  state.antiDrawAlertThisTurn = 0;
+  if (Array.isArray(state.nodes)) state.nodes.forEach(function (n) { n.spent = false; n.overclocked = false; });
   state.infraDeployedThisTurn = 0;
   state.siemUsedThisTurn = false;
   state.monitorUsedThisTurn = false;
@@ -3844,18 +4037,20 @@ function startPlayerTurn() {
   if (env.turnEnergy) state.energy += env.turnEnergy;
   if (state.turns === 1 && env.firstTurnEnergy) state.energy += env.firstTurnEnergy;
   if (hasRelic('hotline')) state.energy += 1;
+  if ((state.alert || 0) >= 9) { state.energy += 1; log('警戒临界：行动点 +1。'); }
+  if (state.pendingEnergy > 0) { state.energy += state.pendingEnergy; state.pendingEnergy = 0; }
 
   if (state.roleId === 'ir') {
     gainBlock(2, true);
     log('职业被动「值守本能」：获得 2 点护盾。');
   }
-  if (state.roleId === 'red' && state.turns === 1 && state.enemy) applyVuln(2);
+  if (state.roleId === 'red' && state.turns === 1 && state.enemy) applyVuln(3);
 
   triggerCompanions();
 
   if (hasRelic('siem')) drawCards(1);
   if (hasRelic('edr')) gainBlock(3, true);
-  if (hasRelic('training')) heal(2, true);
+  if (hasRelic('training')) gainBlock(2, true);
   if (hasRelic('energydrink') && state.turns === 1) state.energy += 2;
   if (hasRelic('patchbot') && state.block === 0) gainBlock(4, true);
   if (hasRelic('intelfeed') && state.enemy) {
@@ -3866,7 +4061,7 @@ function startPlayerTurn() {
     const mv = en.moves[en.moveIdx % en.moves.length];
     return !!(mv && mv.dmg > 0);
   })) gainBlock(3, true);
-  if (hasRelic('offsite') && state.turns === 1) heal(5, true);
+  if (hasRelic('offsite') && state.turns === 1) gainBlock(8, true);
   if (hasRelic('soar')) addAlert(-1, true);
   if (hasRelic('zerodayfeed') && state.enemies && state.enemies.length > 0) {
     dealDamageAll(2);
@@ -3875,6 +4070,8 @@ function startPlayerTurn() {
   if (state.turns === 1 && metaLevel('startblock') > 0) gainBlock(metaLevel('startblock') * 2, true);
 
   drawCards(TURN_DRAW);
+  if ((state.alert || 0) >= 6) { drawCards(1); log('高警戒：多抽 1 张牌。'); }
+  if (state.pendingDraw > 0) { drawCards(state.pendingDraw); state.pendingDraw = 0; }
   if (state.turns === 1 && metaLevel('draw') > 0) drawCards(1);
   if (env.turnDraw) drawCards(env.turnDraw);
   if (hasRelic('kpi') && state.block >= 10) drawCards(1);
@@ -3954,6 +4151,10 @@ function finishEndTurn() {
       state.nextTurnBlock = (state.nextTurnBlock || 0) + keep;
       log('等保复审生效：下回合开始时保留 ' + keep + ' 点护盾。');
     }
+  }
+  if ((state.fortStacks || 0) > 0) {
+    state.nextTurnBlock = (state.nextTurnBlock || 0) + state.fortStacks;
+    log('防线 ' + state.fortStacks + ' 层：下回合保留 ' + state.fortStacks + ' 点护盾。');
   }
   if (state.endTurnLoss > 0) {
     const loss = state.endTurnLoss;
@@ -4151,8 +4352,8 @@ function enemyAct() {
   startPlayerTurn();
 }
 
-function enemyHitPlayer(e, move, dmg, note) {
-  const absorbed = Math.min(state.block, dmg);
+function enemyHitPlayer(e, move, dmg, note, pierce) {
+  const absorbed = pierce ? 0 : Math.min(state.block, dmg);
   state.block -= absorbed;
   const taken = dmg - absorbed;
   if (taken > 0 && state.runStats) state.runStats.damageTaken += taken;
@@ -4163,10 +4364,10 @@ function enemyHitPlayer(e, move, dmg, note) {
     (note ? '（' + note + '）' : '') + '。');
   if (taken > 0) fx('hurt', taken);
 }
-function enemyHitCompanion(e, move, defender, dmg) {
+function enemyHitCompanion(e, move, defender, dmg, pierce) {
   const dt = COMPANIONS[defender.id] || { name: defender.id };
   const pBlock = defender.block || 0;
-  const pAbsorbed = Math.min(pBlock, dmg);
+  const pAbsorbed = pierce ? 0 : Math.min(pBlock, dmg);
   defender.block = pBlock - pAbsorbed;
   const pTaken = dmg - pAbsorbed;
   defender.hp = Math.max(0, defender.hp - pTaken);
@@ -4181,8 +4382,46 @@ function enemyHitCompanion(e, move, defender, dmg) {
   }
 }
 
+function spawnMinion(e) {
+  const scale = layerScale(state.layer);
+  const hp = Math.max(8, Math.round(16 * scale * ascHpMul()));
+  const minion = {
+    name: '被拉下水的终端', tag: 'MINION', art: 'bug', color: '#8b949e',
+    hp: hp, maxHp: hp, block: 0, growth: 0, actCount: 0, summons: 0,
+    moves: [{ dmg: Math.max(2, Math.round(4 * scale * ascDmgMul())), text: '被操控着乱打一通', target: 'front' }],
+    moveIdx: 0, weak: 0, stun: 0, vuln: 0, thorns: 0, regen: 0, leech: 0,
+    isElite: false, isBoss: false, enraged: false, affixNames: [], isMinion: true
+  };
+  state.enemies.push(minion);
+  e.summons = (e.summons || 0) + 1;
+  log('「' + e.name + '」召唤了「被拉下水的终端」（' + hp + ' 生命）。');
+  fx('debuff', '召唤', enemyFxMeta(e));
+}
 function enemyActOne(e) {
   const isolated = e.stun > 0;
+  e.actCount = (e.actCount || 0) + 1;
+  /* 机制：叠盾 / 自净 / 潜伏 / 治疗队友（行动开始时结算，标签提前可见） */
+  if (hasMech(e, 'shield')) {
+    e.block = Math.min(40, (e.block || 0) + (e.mechPower || 5));
+    log('「' + e.name + '」叠盾：护盾 ' + e.block + '。');
+  }
+  if ((hasMech(e, 'cleanse') || hasMech(e, 'abyss')) && e.vuln > 0) {
+    e.vuln = Math.max(0, e.vuln - 2);
+    log('「' + e.name + '」自净：漏洞降到 ' + e.vuln + ' 层。');
+  }
+  if (hasMech(e, 'healally')) {
+    const allies = (state.enemies || []).filter(function (o) { return o && o !== e && o.hp > 0 && o.hp < o.maxHp; });
+    if (allies.length > 0) {
+      allies.sort(function (a, b) { return a.hp - b.hp; });
+      const healed = Math.min(e.mechPower || 6, allies[0].maxHp - allies[0].hp);
+      allies[0].hp += healed;
+      log('「' + e.name + '」治疗队友「' + allies[0].name + '」' + healed + ' 点。');
+    } else if (e.hp < e.maxHp) {
+      const healedSelf = Math.min(Math.ceil((e.mechPower || 6) / 2), e.maxHp - e.hp);
+      e.hp += healedSelf;
+      log('「' + e.name + '」自我修复 ' + healedSelf + ' 点。');
+    }
+  }
   if (isolated) {
     e.stun = Math.max(0, e.stun - 1);
     log('「' + e.name + '」被隔离：本次攻击伤害归零，其它招式效果照常结算。');
@@ -4211,7 +4450,13 @@ function enemyActOne(e) {
   e.moveIdx++;
 
   let dmg = move.dmg;
+  if (move.dmg > 0 && hasMech(e, 'charge') && e.actCount % 3 === 0) {
+    dmg = Math.floor(dmg * 1.8);
+    log('⚠「' + e.name + '」蓄力大招！');
+    fx('debuff', '蓄力大招', enemyFxMeta(e));
+  }
   if (e.weak > 0) dmg = Math.floor(dmg * 0.75);
+  if (move.dmg > 0) dmg += (e.growth || 0);
   if (move.dmg > 0 && !isolated && !state._alertBonusUsed) {
     dmg += alertBonus();
     state._alertBonusUsed = true;
@@ -4227,18 +4472,23 @@ function enemyActOne(e) {
 
   if (dmg > 0) {
     const targetType = enemyTargetType(move);
+    const pierce = hasMech(e, 'pierce');
     sound('enemy');
     if (targetType === 'all') {
       const parts = [];
       if (Array.isArray(state.companions)) state.companions.forEach(function (c) { if (c && c.maxHp && c.hp > 0) parts.push(c); });
-      enemyHitPlayer(e, move, dmg);
-      parts.forEach(function (c) { enemyHitCompanion(e, move, c, dmg); });
+      enemyHitPlayer(e, move, dmg, pierce ? '穿透护盾' : '', pierce);
+      parts.forEach(function (c) { enemyHitCompanion(e, move, c, dmg, pierce); });
     } else if (targetType === 'player') {
-      enemyHitPlayer(e, move, dmg, '绕过前排');
+      enemyHitPlayer(e, move, dmg, pierce ? '绕过前排 · 穿透护盾' : '绕过前排', pierce);
     } else {
-      const defender = liveDefender();
-      if (defender) enemyHitCompanion(e, move, defender, dmg);
-      else enemyHitPlayer(e, move, dmg);
+      let defender = liveDefender();
+      if (hasMech(e, 'hunter') && Array.isArray(state.companions)) {
+        const alive = state.companions.filter(function (c) { return c && c.maxHp && c.hp > 0; });
+        if (alive.length > 0) defender = alive.slice().sort(function (a, b) { return a.hp - b.hp; })[0];
+      }
+      if (defender) enemyHitCompanion(e, move, defender, dmg, pierce);
+      else enemyHitPlayer(e, move, dmg + (hasMech(e, 'hunter') ? (e.mechPower || 3) : 0), pierce ? '穿透护盾' : '', pierce);
     }
   } else {
     log('「' + e.name + '」' + move.text + '。');
@@ -4271,28 +4521,45 @@ function enemyActOne(e) {
     log('蜜罐集群反制，对「' + e.name + '」造成 3 点伤害。');
   }
 
-  /* 伙伴反制（EDR 探针等） */
-  if (Array.isArray(state.companions)) {
-    state.companions.forEach(function (cmp, ci) {
+  /* 伙伴反制（EDR 探针等，随协同缩放；走统一伤害管线，吃漏洞/护盾） */
+  if (Array.isArray(state.companions) && move.dmg > 0 && e.hp > 0) {
+    const counterBonus = Math.floor((state.synergyStacks || 0) / 3);
+    state.companions.slice().forEach(function (cmp, ci) {
       const t = COMPANIONS[cmp.id];
-      if (t && t.effect === 'counter' && move.dmg > 0) {
-        fx('beam', t.value, Object.assign({ partnerIndex: ci }, enemyFxMeta(e)));
-        fx('hit', t.value, enemyFxMeta(e));
-        e.hp = Math.max(0, e.hp - t.value);
-        log('伙伴「' + t.name + '」反制，对「' + e.name + '」造成 ' + t.value + ' 点伤害。');
+      if (t && t.effect === 'counter' && e.hp > 0) {
+        const v = t.value + counterBonus;
+        fx('beam', v, Object.assign({ partnerIndex: ci }, enemyFxMeta(e)));
+        const beforeHp = e.hp;
+        const prevTarget = state.enemy;
+        dealDamage(v, e);
+        state.enemy = prevTarget;
+        log('伙伴「' + t.name + '」反制，对「' + e.name + '」造成 ' + Math.max(0, beforeHp - e.hp) + ' 点伤害。');
       }
     });
   }
 
+  /* 机制：召唤 / 塞废牌 / 成长（行动结束时结算） */
+  if (e.hp > 0 && hasMech(e, 'summon') && e.actCount % 2 === 0 &&
+      (e.summons || 0) < (e.isBoss ? 3 : 2) && state.enemies.length < 4) {
+    spawnMinion(e);
+  }
+  if (e.hp > 0 && hasMech(e, 'pollute') && e.actCount % 2 === 0) {
+    state.discard.push(cardFromId('junk', false));
+    log('「' + e.name + '」塞来一张「误报工单」，进了你的弃牌堆。');
+    fx('debuff', '塞废牌', enemyFxMeta(e));
+  }
+  if (hasMech(e, 'growth')) e.growth = (e.growth || 0) + (e.mechPower || 2);
+  if (hasMech(e, 'abyss')) e.growth = (e.growth || 0) + 1;
+
   if (e.weak > 0) e.weak = Math.max(0, e.weak - 1);
-  if (e.vuln > 0) e.vuln = Math.max(0, e.vuln - 1);
+  /* 漏洞层数不随回合衰减（成长引擎），靠自净/补丁验证/击杀解决 */
 }
 
 /* ---------- 通关一层 / 失败 ---------- */
 function onEnemyDefeated() {
   if (!state || (state.phase !== 'player' && state.phase !== 'enemy')) return;
   const kind = state.floorKind || 'normal';
-  state.lastBattleEnemyCount = Array.isArray(state.enemies) ? state.enemies.length : 1;
+  state.lastBattleEnemyCount = state.battleEnemyCount || (Array.isArray(state.enemies) ? state.enemies.length : 1);
   state.enemy = null;
   state.enemies = [];
   state.companions = [];
@@ -4302,12 +4569,17 @@ function onEnemyDefeated() {
   sound('win');
   log('第 ' + state.layer + ' 层已清空。');
 
-  let healAmt = 5;
-  if (kind === 'boss') healAmt = 20;
-  else if (kind === 'elite') healAmt = 10;
+  /* 治疗稀缺化：普通战不再自动回血，精英/BOSS 少量；回血靠篝火/商店/事件/消耗牌取舍 */
+  let healAmt = 0;
+  if (kind === 'boss') healAmt = 12;
+  else if (kind === 'elite') healAmt = 4;
   const before = state.hp;
   state.hp = Math.min(state.maxHp, state.hp + healAmt);
   if (state.hp > before) log('喘了口气，恢复 ' + (state.hp - before) + ' 点生命。');
+  const budgetGain = (kind === 'boss' ? 30 : kind === 'elite' ? 18 : 8) + Math.max(0, (state.lastBattleEnemyCount || 1) - 1) * 2;
+  state.budget = (state.budget || 0) + budgetGain;
+  log('战利品预算 +' + budgetGain + '（当前 ' + state.budget + '）。');
+  if (kind === 'boss' && state.layer === 30 && !state.endless) state.pendingVictory = true;
   if (kind === 'boss' && state.runStats) {
     coachAlways('<b>第 ' + state.layer + ' 层 BOSS 已击破</b>！本局至此：消灭 ' + state.runStats.kills + ' 个威胁，误报风暴 ' + state.runStats.storms + ' 次，安全设备 ' + state.relics.length + ' 件。');
   }
@@ -4358,7 +4630,7 @@ function recapData(outcome) {
     layer: layer,
     chapter: Math.floor((layer - 1) / 10) + 1,
     best: Math.max(getBest(), layer),
-    gain: state.lastGain || 0,
+    gain: state.lastGain || (state.pendingVictory || state.phase === 'victory' ? state.layer * 10 + 100 : 0),
     kills: rs.kills, storms: rs.storms, cardsPlayed: rs.cardsPlayed,
     damageTaken: rs.damageTaken, turns: rs.turns, battlesWon: rs.battlesWon,
     arch: recapArchLabel(),
@@ -4473,24 +4745,49 @@ function downloadRecapPng() {
   if (msg) msg.textContent = 'PNG 已生成。';
 }
 
+function settleRun(win) {
+  updateBest();
+  if (state.settled) return;
+  state.settled = true;
+  const gained = Math.max(1, state.layer) * 10 + (win ? 100 : 0);
+  state.lastGain = gained;
+  if (meta) {
+    meta.points = (meta.points || 0) + gained;
+    meta.runs = (meta.runs || 0) + 1;
+    meta.totalScore = (meta.totalScore || 0) + gained;
+    saveMeta();
+  }
+  recordStatsRun(win ? 'win' : 'death');
+}
 function gameOver() {
   if (!state || state.phase === 'gameover') return;
   state.hp = 0;
   state.phase = 'gameover';
-  updateBest();
-  if (!state.settled) {
-    state.settled = true;
-    const gained = Math.max(1, state.layer) * 10;
-    state.lastGain = gained;
-    if (meta) {
-      meta.points = (meta.points || 0) + gained;
-      meta.runs = (meta.runs || 0) + 1;
-      meta.totalScore = (meta.totalScore || 0) + gained;
-      saveMeta();
-    }
-  }
+  settleRun(false);
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
   sound('lose');
+  render();
+}
+/* 第 30 层 BOSS 后「天亮了」：先领设备奖励，再进胜利结算，可继续无尽 */
+function enterVictory() {
+  state.pendingVictory = false;
+  state.phase = 'victory';
+  state.victorySettled = false;
+  updateBest();
+  sound('win');
+  render();
+}
+function continueEndless() {
+  if (!state || state.phase !== 'victory' || state.victorySettled) return;
+  state.endless = true;
+  log('天亮了，但你选择继续无尽值班。');
+  advanceLayer();
+}
+function finishVictory() {
+  if (!state || state.phase !== 'victory' || state.victorySettled) return;
+  state.victorySettled = true;
+  settleRun(true);
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
   render();
 }
 
@@ -4543,24 +4840,18 @@ function roleArchList() {
   if (r.subArch && arr.indexOf(r.subArch) === -1) arr.push(r.subArch);
   return arr;
 }
-/* 奖励保底规则（一句话版）：保底 1 张职业主玩法 + 1 张「跟牌组走」的玩法——
-   牌组里某种玩法明显占多数（至少 4 张且比主玩法还多）时跟它走，支持中途转型；
-   否则跟职业副玩法。精英四选一时两个都保底。 */
+/* 奖励保底规则（一句话版）：最多保底 1 张——牌组里某种玩法明显占多数
+   （至少 4 张且比职业主玩法还多）时保底跟牌组走（支持转型），否则保底职业主玩法。
+   其余位置自由抽取，另给引擎核心牌一条额外出现通道（见 cardRewardChoices）。 */
 function rewardArchGuarantees(count) {
+  if (!count || count < 2) return [];
   const favs = roleArchList();
-  const main = favs[0], sub = favs[1];
+  const main = favs[0];
   const counts = deckArchCounts();
   const deckArch = deckMainArch();
   const followDeck = deckArch && deckArch !== main && counts[deckArch] >= 4 && counts[deckArch] > (counts[main] || 0);
-  const arr = [];
-  if (main) arr.push(main);
-  if (followDeck) {
-    arr.push(deckArch);
-    if (count >= 4 && sub && arr.indexOf(sub) === -1) arr.push(sub);
-  } else if (sub) {
-    arr.push(sub);
-  }
-  return arr.slice(0, Math.max(0, count - 1));
+  const arch = followDeck ? deckArch : main;
+  return arch ? [arch] : [];
 }
 function cardRewardChoices(count) {
   const elite = state.floorKind === 'elite' || !!currentEnv().rewardEliteWeights;
@@ -4601,6 +4892,20 @@ function cardRewardChoices(count) {
       if (id) { picks[i] = id; return true; }
     }
     return false;
+  }
+  /* 2.5) 引擎通道：屏上还没有核心牌时，40% 概率把一个自由位换成引擎核心牌 */
+  if (picks.length >= 3 && !picks.some(function (id) { return CORE_ENGINE_IDS.indexOf(id) !== -1; }) && Math.random() < 0.4) {
+    for (let i = picks.length - 1; i >= 0; i--) {
+      if (protectedIdx[i]) continue;
+      const corePool = unlockedRewardPool().filter(function (id) {
+        return CORE_ENGINE_IDS.indexOf(id) !== -1 && picks.indexOf(id) === -1;
+      });
+      if (corePool.length > 0) {
+        const cid = weightedPickFrom(corePool, weights);
+        if (cid) picks[i] = cid;
+      }
+      break;
+    }
   }
   /* 3) 至少一张稀有以上 */
   if (picks.length > 0 && picks.every(function (id) { return rarityOfCardId(id) === 'common'; })) {
@@ -4671,6 +4976,7 @@ function openReward() {
   state.rewardType = rewardType;
   state.rewardChoices = choices;
   state.phase = 'reward';
+  if (rewardType === 'card') recordRewardSeen(choices);
 }
 
 function advanceLayer() {
@@ -4693,16 +4999,24 @@ function chooseReward(i) {
       const c = CARDS[choice.id];
       state.cards.push(cardFromId(choice.id));
       markSeenCard(choice.id);
+      recordRewardPick(choice.id);
       log('将「' + c.name + '」加入牌库。');
       sound('reward');
       saveMeta();
     }
   }
+  if (state.pendingVictory) { enterVictory(); return; }
   advanceLayer();
 }
 
 function skipReward() {
   if (!state || state.phase !== 'reward') return;
+  const compensation = state.rewardType === 'relic' ? 15 : 12;
+  state.budget = (state.budget || 0) + compensation;
+  log('跳过奖励，折算预算 +' + compensation + '（当前 ' + state.budget + '）。');
+  sound('reward');
+  if (state.rewardType === 'card') recordRewardSkip(state.rewardChoices);
+  if (state.pendingVictory) { enterVictory(); return; }
   advanceLayer();
 }
 
@@ -4867,6 +5181,7 @@ function startShopNode() {
   state.trimSelected = -1;
   state.rewardChoices = [];
   state.shopItems = makeShopStock();
+  state.shopTrimPick = false;
   state.budgetApplied = false;
   state.phase = 'shop';
   log('—— 第 ' + state.layer + ' 层：大老板的商店。预算有限，自己看着办。 ——');
@@ -4894,6 +5209,15 @@ function makeShopStock() {
     picks.push(id);
     pool.splice(pool.indexOf(id), 1);
   }
+  if (picks.length >= 3 && !picks.some(function (id) { return CORE_ENGINE_IDS.indexOf(id) !== -1; }) && Math.random() < 0.4) {
+    const corePool = unlockedRewardPool().filter(function (id) {
+      return CORE_ENGINE_IDS.indexOf(id) !== -1 && picks.indexOf(id) === -1;
+    });
+    if (corePool.length > 0) {
+      const cid = weightedPickFrom(corePool, weights);
+      if (cid) picks[picks.length - 1] = cid;
+    }
+  }
   picks.forEach(function (id) {
     const c = CARDS[id];
     const rar = c.rarity || 'common';
@@ -4911,13 +5235,43 @@ function makeShopStock() {
     items.push({ kind: 'tool', id: tid, cost: toolCost(TOOLS[tid]), sold: false });
   }
   items.push({ kind: 'heal', id: 'heal', cost: Math.max(1, Math.round(15 * shopDiscount)), sold: false });
+  items.push({ kind: 'trim', id: 'trim', cost: shopTrimCost(), sold: false });
   return items;
+}
+function shopTrimCost() {
+  const shopDiscount = currentEnv().shopDiscount || 1;
+  return Math.max(1, Math.round((35 + (state.shopTrimCount || 0) * 25) * shopDiscount));
+}
+function shopTrimSelect(i) {
+  if (!state || state.phase !== 'shop' || !state.shopTrimPick) return;
+  const item = (state.shopItems || []).find(function (x) { return x.kind === 'trim'; });
+  if (!item || i < 0 || i >= state.cards.length || state.cards.length <= 1) return;
+  if ((state.budget || 0) < item.cost) return;
+  const removed = state.cards.splice(i, 1)[0];
+  state.budget -= item.cost;
+  state.shopTrimCount = (state.shopTrimCount || 0) + 1;
+  item.cost = shopTrimCost();
+  state.shopTrimPick = false;
+  log('商店删牌服务：移除「' + removed.name + '」，下次删牌 ' + item.cost + ' 预算。');
+  sound('reward');
+  render();
+}
+function shopTrimCancel() {
+  if (!state || state.phase !== 'shop') return;
+  state.shopTrimPick = false;
+  render();
 }
 function buyShopItem(i) {
   if (!state || state.phase !== 'shop') return;
   const item = state.shopItems && state.shopItems[i];
   if (!item || item.sold) return;
   if ((state.budget || 0) < item.cost) return;
+  if (item.kind === 'trim') {
+    state.shopTrimPick = true;
+    sound('click');
+    render();
+    return;
+  }
   if (item.kind === 'card') {
     if (!CARDS[item.id]) return;
     state.cards.push(cardFromId(item.id, false));
@@ -4949,6 +5303,7 @@ function buyShopItem(i) {
 function leaveShop() {
   if (!state || state.phase !== 'shop') return;
   state.shopItems = [];
+  state.shopTrimPick = false;
   advanceMapProgress();
 }
 
@@ -5084,6 +5439,10 @@ function resetGame() {
     roleId: lastRole,
     budget: 0, budgetApplied: false, shopItems: [], campfirePick: false,
     tools: [], attackPlayedThisTurn: false,
+    synergyStacks: 0, fortStacks: 0, pendingDraw: 0, pendingEnergy: 0,
+    drawnThisTurn: 0, antiDrawAlertThisTurn: 0, battleEnemyCount: 0,
+    shopTrimCount: 0, shopTrimPick: false,
+    pendingVictory: false, endless: false, victorySettled: false,
     map: null, env: '', asc: 0,
     runStats: emptyRunStats()
   };
@@ -5200,7 +5559,14 @@ function render() {
     if ((state.endTurnLoss || 0) > 0) tempChips.push('<span class="temp-chip bad" title="本回合结束时结算一次">结束失去 ' + state.endTurnLoss + ' 生命</span>');
     if ((state.cardsPlayedThisTurn || 0) > 0) tempChips.push('<span class="temp-chip dim">本回合已出牌 ' + state.cardsPlayedThisTurn + '</span>');
   }
-  const tempHtml = tempChips.length ? '<div class="temp-effects"><span class="temp-title">本回合</span>' + tempChips.join('') + '</div>' : '';
+  const engineChips = [];
+  if (state.phase === 'player' || state.phase === 'enemy') {
+    if (state.enemy && state.enemy.vuln > 0) engineChips.push('<span class="temp-chip" title="漏洞层数不衰减，每层受伤 +12%">漏洞 ×' + state.enemy.vuln + '</span>');
+    engineChips.push('<span class="temp-chip" title="伙伴触发/召唤/联动牌叠层；每 3 层伙伴效果 +1">协同 ×' + (state.synergyStacks || 0) + '</span>');
+    engineChips.push('<span class="temp-chip" title="防御牌叠层；每层回合结束保留 1 点护盾">防线 ×' + (state.fortStacks || 0) + '</span>');
+  }
+  const tempHtml = (engineChips.length ? '<div class="temp-effects"><span class="temp-title">引擎</span>' + engineChips.join('') + '</div>' : '') +
+    (tempChips.length ? '<div class="temp-effects"><span class="temp-title">本回合</span>' + tempChips.join('') + '</div>' : '');
 
   $('hud').innerHTML =
     '<div class="hero-art">' + heroArt() + '</div>' +
@@ -5216,10 +5582,11 @@ function render() {
       '<div class="stat-top"><span class="label">护盾</span></div>' +
       '<div class="block-val">' + state.block + '</div>' +
     '</div>' +
-    '<div class="stat stat-alert" title="敌人每次行动会累积警戒。每 3 点警戒使每回合第一个攻击的敌人伤害 +1；警戒到 10 触发误报风暴：受到 ' + ALERT_STORM_DMG + ' 点伤害并清零。">' +
+    '<div class="stat stat-alert" title="警戒是风险货币：每 3 点一档，你的伤害 +2/档，6 点起多抽 1 张，9 点起行动点 +1；敌人每回合第一个攻击也 +1/档。涨满 10 触发误报风暴：受 ' + ALERT_STORM_DMG + ' 点伤害清零，下回合抽 +2、行动点 +1。点已用机房可超频主动涨警戒。">' +
       '<div class="stat-top"><span class="label">警戒</span><span class="num">' + alertVal + '/' + ALERT_MAX + '</span></div>' +
       '<div class="bar alert-bar"><i style="width:' + alertPct + '%; background:' + alertColor + '"></i></div>' +
-      (alertVal >= 7 ? '<div class="alert-warn">⚠ 警戒即将溢出</div>' : '') +
+      '<div class="alert-tier">' + alertTierLabel() + '</div>' +
+      (alertVal >= 9 ? '<div class="alert-warn">⚠ 再涨 1 点就风暴</div>' : '') +
     '</div>' +
     ((state.budget || 0) > 0 ? '<div class="stat stat-budget" title="在商店买东西用的钱。">' +
       '<div class="stat-top"><span class="label">预算</span></div>' +
@@ -5292,8 +5659,8 @@ function render() {
       const deployLeft = Math.max(0, INFRA_LIMIT_PER_TURN - (state.infraDeployedThisTurn || 0));
       const nodeHtml = nodes.length > 0 ? nodes.map(function (n, i) {
         const out = infraOutput(n);
-        const locked = n.spent || state.phase !== 'player';
-        const stateText = n.spent ? '本回合已用' : '点我 +' + out + ' 行动点' + (n.alertOnTap ? ' · 警戒 +' + n.alertOnTap : '');
+        const locked = (n.spent && n.overclocked) || state.phase !== 'player';
+        const stateText = n.overclocked ? '已超频' : n.spent ? '超频 +1 行动点 · 警戒 +2' : '点我 +' + out + ' 行动点' + (n.alertOnTap ? ' · 警戒 +' + n.alertOnTap : '');
         return '<button type="button" class="infra-node' + (n.spent ? ' spent' : '') + '"' + (locked ? ' disabled' : ' onclick="tapInfra(' + i + ')"') +
           ' aria-label="' + escapeHtml(n.name + '，' + stateText) + '" title="' + escapeHtml(n.name + '：' + n.desc) + '">' +
           '<span class="infra-name">' + escapeHtml(n.name) + '</span>' +
@@ -5356,7 +5723,9 @@ function render() {
           extraText += ' · 攻击伤害归零';
         } else {
           let eff = next.dmg;
+          if (hasMech(e, 'charge') && ((e.actCount || 0) + 1) % 3 === 0) eff = Math.floor(eff * 1.8);
           if (e.weak > 0) eff = Math.floor(eff * 0.75);
+          eff += (e.growth || 0);
           if (idx === alertBonusEnemyIdx) eff += alertBonus();
           if (Array.isArray(state.companions)) {
             state.companions.forEach(function (cmp) {
@@ -5365,7 +5734,7 @@ function render() {
             });
           }
           eff += enemyChainBonus(e);
-          const ti = enemyTargetInfo(next);
+          const ti = enemyTargetInfo(next, e);
           if (ti) {
             targetHtml = '<div class="intent-tgt tgt-' + ti.type + '">打向：<b>' + escapeHtml(ti.label) + '</b>' +
               (ti.note ? ' <span>' + escapeHtml(ti.note) + '</span>' : '') + '</div>';
@@ -5375,6 +5744,13 @@ function render() {
           }
         }
       }
+      if (hasMech(e, 'charge')) {
+        const nextAct = (e.actCount || 0) + 1;
+        if (nextAct % 3 === 0) extraText += ' · ⚠ 蓄力大招';
+        else if (nextAct % 3 === 2) extraText += ' · 正在蓄力，下回合大招';
+      }
+      if (hasMech(e, 'pierce') && next && next.dmg > 0) extraText += ' · 穿透护盾';
+      if ((e.growth || 0) > 0) extraText += ' · 成长 +' + e.growth;
       if (next && next.debuff) extraText += ' · 你下回合行动点 -' + next.debuff;
       if (next && next.destroyInfra) extraText += e.destroyUsed ? ' · 断电已用（本场仅 1 次）' : ' · 强制下线 ' + next.destroyInfra + ' 个机房节点（本场仅 1 次）';
       if (rageSoon) extraText += ' · ⚠ 血量降至 50% 将狂暴换招';
@@ -5383,7 +5759,10 @@ function render() {
       if (idx === state.targetIdx) statuses += '<span class="status-chip target-chip">🎯 目标</span>';
       if (e.weak > 0) statuses += '<button type="button" class="status-chip clickable weak" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'weak\')" aria-label="虚弱 ' + e.weak + ' 回合，点击查看详情">虚弱 ' + e.weak + ' 回合<span class="status-i">ⓘ</span></button>';
       if (e.stun > 0) statuses += '<button type="button" class="status-chip clickable stun" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'stun\')" aria-label="隔离 ' + e.stun + ' 回合，点击查看详情">隔离 ' + e.stun + ' 回合<span class="status-i">ⓘ</span></button>';
-      if (e.vuln > 0) statuses += '<button type="button" class="status-chip clickable vuln" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'vuln\')" aria-label="易伤 ' + e.vuln + ' 回合，点击查看详情">易伤 ' + e.vuln + ' 回合<span class="status-i">ⓘ</span></button>';
+      if (e.vuln > 0) statuses += '<button type="button" class="status-chip clickable vuln" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'vuln\')" aria-label="漏洞 ' + e.vuln + ' 层，点击查看详情">漏洞 ×' + e.vuln + '<span class="status-i">ⓘ</span></button>';
+      if ((e.block || 0) > 0) statuses += '<span class="status-chip affix" title="先打穿护盾才掉血">护盾 ' + e.block + '</span>';
+      if (e.mech) statuses += '<button type="button" class="status-chip clickable affix" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'mech\')" aria-label="机制 ' + escapeHtml(e.mechName || '') + '，点击查看详情">' + escapeHtml(e.mechName || '') + '<span class="status-i">ⓘ</span></button>';
+      if (e.mech2) statuses += '<button type="button" class="status-chip clickable affix" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'mech2\')" aria-label="机制 ' + escapeHtml(e.mech2Name || '') + '，点击查看详情">' + escapeHtml(e.mech2Name || '') + '<span class="status-i">ⓘ</span></button>';
       if (e.enraged) statuses += '<button type="button" class="status-chip clickable rage" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'rage\')" aria-label="狂暴，点击查看详情">狂暴<span class="status-i">ⓘ</span></button>';
       if (willRage || rageSoon) statuses += '<button type="button" class="status-chip clickable rage" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'rage\')" aria-label="狂暴预警，点击查看详情">⚠ 狂暴预警<span class="status-i">ⓘ</span></button>';
       if (alertBonus() > 0 && idx === alertBonusEnemyIdx) statuses += '<button type="button" class="status-chip clickable rage" onclick="event.stopPropagation();openStatusDetail(' + idx + ',\'alert\')" aria-label="警戒加成，点击查看详情">警戒加成 +' + alertBonus() + '<span class="status-i">ⓘ</span></button>';
@@ -5489,27 +5868,31 @@ function openStatusDetail(enemyIndex, kind, affixIndex) {
     rule = '敌人造成的攻击伤害 ×0.75（向下取整）。';
     timing = '在敌方每次行动后减少 1 回合。<br>例：10 点基础伤害 → ' + Math.floor(10 * 0.75) + ' 点。警戒加成、伙伴减伤在此之后结算。';
   } else if (kind === 'vuln') {
-    title = '易伤'; tone = 'vuln'; turns = '剩余 ' + e.vuln + ' 回合';
-    let example = Math.floor(14 * 1.5);
+    title = '漏洞'; tone = 'vuln'; turns = e.vuln + ' 层';
+    let mult = 1 + 0.12 * Math.min(12, e.vuln);
     let hunt = '';
     if (hasRelic('huntplatform')) {
-      example = Math.floor(example * 1.25);
-      hunt = '你持有「猎捕平台」：易伤伤害再 ×1.25。';
+      mult += 0.12;
+      hunt = '你持有「漏洞赏金平台」：再 +12%。';
     }
-    rule = '受到的伤害 ×1.5（向下取整）。' + hunt;
-    timing = '在敌方每次行动后减少 1 回合。<br>例：14 点基础伤害 → ' + example + ' 点（不含本回合伤害加成）。';
+    rule = '每层漏洞受伤 +12%，当前受伤 +' + Math.round((mult - 1) * 100) + '%。' + hunt;
+    timing = '层数不随回合衰减（上限 12 层），是成长引擎：先叠层，再用大牌收割。<br>例：14 点基础伤害 → ' + Math.floor(14 * mult) + ' 点。';
   } else if (kind === 'stun') {
     title = '隔离'; tone = 'stun'; turns = '剩余 ' + e.stun + ' 回合';
     rule = '下一次攻击的伤害归零，但敌人仍会执行招式中的其它效果（如扣行动点）。隔离不能叠加。';
-    timing = '敌方行动后消耗 1 层；再次施加隔离只会保持 1 层。虚弱和易伤照常递减。';
+    timing = '敌方行动后消耗 1 层；再次施加隔离只会保持 1 层。虚弱照常递减，漏洞层数不衰减。';
   } else if (kind === 'rage') {
     title = '狂暴'; tone = 'rage'; turns = '不会自行消失';
     rule = 'BOSS 生命降到一半以下后进入狂暴阶段，改用更强的专属招式。';
     timing = '血量降至 65% 以下时意图会提前预警；已达 50% 血线时，意图直接按狂暴首招显示。进入狂暴后不会自行消失。';
   } else if (kind === 'alert') {
-    title = '警戒加成'; tone = 'rage'; turns = '当前全局';
-    rule = '每 3 点警戒使每回合第一个攻击的敌人伤害 +1（多敌人不叠加）；当前警戒 ' + (state.alert || 0) + ' 点 → 敌人伤害 +' + alertBonus() + '。';
-    timing = '警戒上限 ' + ALERT_MAX + '；达到上限会触发误报风暴：你失去 ' + ALERT_STORM_DMG + ' 点生命并清零警戒。';
+    title = '警戒'; tone = 'rage'; turns = '当前 ' + (state.alert || 0) + '/' + ALERT_MAX;
+    rule = '警戒是风险货币：每 3 点一档，你的伤害 +2/档（当前 +' + alertDamageBonus() + '），6 点起回合开始多抽 1 张，9 点起行动点 +1；敌人每回合第一个攻击也 +1/档（当前 +' + alertBonus() + '）。';
+    timing = '点已用过的机房可超频主动涨警戒（+1 行动点、警戒 +2）。涨满 ' + ALERT_MAX + ' 触发误报风暴：受 ' + ALERT_STORM_DMG + ' 点伤害并清零，下回合抽 +2、行动点 +1。降警戒卡会让你失去档位收益，是真取舍。';
+  } else if (kind === 'mech' || kind === 'mech2') {
+    title = (kind === 'mech' ? e.mechName : e.mech2Name) || '机制'; tone = 'affix'; turns = '敌人机制';
+    rule = (kind === 'mech' ? e.mechDesc : e.mech2Desc) || '这个敌人有特殊机制。';
+    timing = '机制提前标在敌人身上：照着它选牌和路线，别硬打。';
   } else if (kind === 'affix') {
     const names = e.affixNames || [];
     const ai = typeof affixIndex === 'number' ? affixIndex : 0;
@@ -5525,7 +5908,7 @@ function openStatusDetail(enemyIndex, kind, affixIndex) {
   const others = [];
   if (e.weak > 0 && kind !== 'weak') others.push({ k: 'weak', label: '虚弱 ' + e.weak });
   if (e.stun > 0 && kind !== 'stun') others.push({ k: 'stun', label: '隔离 ' + e.stun });
-  if (e.vuln > 0 && kind !== 'vuln') others.push({ k: 'vuln', label: '易伤 ' + e.vuln });
+  if (e.vuln > 0 && kind !== 'vuln') others.push({ k: 'vuln', label: '漏洞 ×' + e.vuln });
   if (e.enraged && kind !== 'rage') others.push({ k: 'rage', label: '狂暴' });
   if (alertBonus() > 0 && kind !== 'alert') others.push({ k: 'alert', label: '警戒加成 +' + alertBonus() });
   (e.affixNames || []).forEach(function (n, ai) {
@@ -5558,7 +5941,7 @@ function openStatusDetail(enemyIndex, kind, affixIndex) {
 const INTRO_STEPS = [
   { title: '活下去', body: '<b>生命</b>归零就输。先看敌人下回合要打多少，再决定叠护盾还是抢攻。', tip: '敌人头顶写的就是它下回合的行动。' },
   { title: '行动点不够？点机房', body: '每回合抽 4 张牌，<b>行动点</b>用来出牌。把<b>机房牌</b>打出去，之后每回合点一下机房就能多拿行动点。', tip: '行动点不够时，出牌会自动点机房补上。' },
-  { title: '警戒别堆满', body: '敌人行动后<b>警戒</b>会涨：每 3 点让每回合第一个攻击的敌人伤害 +1，涨满 10 你先挨一下。', tip: '警戒变红时，优先降警戒或尽快结束战斗。' },
+  { title: '警戒是风险货币', body: '<b>警戒</b>越高你打得越疼、抽得越多，敌人也更疼；涨满 10 挨一下风暴，但下回合多抽多行动。点已用机房能<b>超频</b>主动涨警戒。', tip: '漏洞/协同/防线三条引擎叠起来，构筑就会点火。' },
   { title: '点牌就出，拖牌选目标', body: '点手牌打当前敌人；把牌<b>拖到敌人身上</b>换目标，拖到伙伴身上给它加护盾。', tip: '打不起的牌会变暗；点带虚线的词能看解释。' }
 ];
 let introStep = 0;
@@ -5601,9 +5984,11 @@ function closeIntro() {
 }
 
 const TERM_DEFS = {
-  '易伤': '敌人受伤 +50%（向下取整），每回合减 1 层。',
+  '漏洞': '敌人身上的层数，每层受伤 +12%，不衰减（上限 12）。先叠层再收割。',
+  '协同': '伙伴触发/召唤/联动牌叠层；每 3 层，伙伴效果 +1。',
+  '防线': '防御牌叠层；每层在回合结束保留 1 点护盾到下回合。',
   '隔离': '敌人下一次攻击伤害归零，但其它效果照常。',
-  '警戒': '敌人行动后上涨。每 3 点让每回合第一个攻击的敌人伤害 +1；涨满 10 你受 6 点伤害，然后清零。',
+  '警戒': '风险货币：每 3 点一档，你的伤害 +2/档，6 点多抽 1 张，9 点行动点 +1；敌人也更疼。涨满 10 挨风暴（-6 生命），下回合抽 +2、行动点 +1。',
   '联动': '队友、系统、规则和机房凑齐时触发的额外好处。',
   '攻击链': '同链敌人越多，每个打得越疼（每个 +2）。',
   '消耗': '打出后本场战斗不再回来。',
@@ -5629,6 +6014,63 @@ function showTerm(term) {
   '</div>';
   modal.classList.remove('hidden');
   try { const b = document.querySelector('#statusModal .status-close'); if (b && b.focus) b.focus(); } catch (err) { /* ignore */ }
+}
+
+/* ---------- 本地统计：奖励出现/选择/跳过、死因/层数/岗位，只存本机 ---------- */
+const STATS_KEY = 'night-shift-stats-v1';
+let localStats = null;
+function emptyLocalStats() { return { cards: {}, runs: [] }; }
+function loadLocalStats() {
+  if (localStats) return localStats;
+  try {
+    const raw = JSON.parse(localStorage.getItem(STATS_KEY) || 'null');
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      localStats = {
+        cards: (raw.cards && typeof raw.cards === 'object') ? raw.cards : {},
+        runs: Array.isArray(raw.runs) ? raw.runs.slice(-50) : []
+      };
+      return localStats;
+    }
+  } catch (e) { /* ignore */ }
+  localStats = emptyLocalStats();
+  return localStats;
+}
+function saveLocalStats() {
+  try { localStorage.setItem(STATS_KEY, JSON.stringify(loadLocalStats())); } catch (e) { /* ignore */ }
+}
+function statCardEntry(id) {
+  const st = loadLocalStats();
+  if (!st.cards[id]) st.cards[id] = { seen: 0, picked: 0, skipped: 0 };
+  return st.cards[id];
+}
+function recordRewardSeen(choices) {
+  (choices || []).forEach(function (ch) { if (ch && ch.kind === 'card') statCardEntry(ch.id).seen++; });
+  saveLocalStats();
+}
+function recordRewardPick(id) {
+  if (!id) return;
+  statCardEntry(id).picked++;
+  saveLocalStats();
+}
+function recordRewardSkip(choices) {
+  (choices || []).forEach(function (ch) { if (ch && ch.kind === 'card') statCardEntry(ch.id).skipped++; });
+  saveLocalStats();
+}
+function recordStatsRun(outcome) {
+  if (!state) return;
+  const st = loadLocalStats();
+  st.runs.push({
+    role: state.roleId || 'ir', layer: state.layer || 1, outcome: outcome,
+    cause: outcome === 'win' ? '' : (state.deathCause || ''), ts: Date.now()
+  });
+  if (st.runs.length > 50) st.runs = st.runs.slice(-50);
+  saveLocalStats();
+}
+function clearLocalStats() {
+  localStats = emptyLocalStats();
+  try { localStorage.removeItem(STATS_KEY); } catch (e) { /* ignore */ }
+  sound('click');
+  render();
 }
 
 function emptyRunStats() {
@@ -5771,7 +6213,7 @@ function validateSaveData(d) {
   for (let i = 0; i < piles.length; i++) {
     if (d[piles[i]] !== undefined && !validateCardList(d[piles[i]])) return '对局存档牌堆不正确';
   }
-  const numFields = ['energy', 'maxEnergy', 'energyPenalty', 'block', 'alert', 'budget', 'asc', 'turns'];
+  const numFields = ['energy', 'maxEnergy', 'energyPenalty', 'block', 'alert', 'budget', 'asc', 'turns', 'synergyStacks', 'fortStacks', 'pendingDraw', 'pendingEnergy', 'shopTrimCount', 'battleEnemyCount'];
   for (let i = 0; i < numFields.length; i++) {
     const k = numFields[i];
     if (d[k] !== undefined && (!isFiniteNum(d[k]) || d[k] < 0)) return '对局存档字段 ' + k + ' 不正确';
@@ -5788,7 +6230,7 @@ function validateSaveData(d) {
   if (d.enemies !== undefined && (!Array.isArray(d.enemies) || !d.enemies.every(validateEnemyData))) return '对局存档敌人不正确';
   if (d.roleId !== undefined && !ROLES[d.roleId]) return '对局存档岗位不正确';
   if (d.env !== undefined && d.env !== '' && !ENVS[d.env]) return '对局存档环境不正确';
-  const phases = ['player', 'enemy', 'reward', 'trim', 'event', 'eventResult', 'shop', 'campfire', 'map'];
+  const phases = ['player', 'enemy', 'reward', 'trim', 'event', 'eventResult', 'shop', 'campfire', 'map', 'victory'];
   if (d.phase !== undefined && phases.indexOf(d.phase) === -1) return '对局存档阶段不正确';
   if (d.log !== undefined && (!Array.isArray(d.log) || !d.log.every(function (x) { return typeof x === 'string'; }))) return '对局存档日志不正确';
   if (d.shopItems !== undefined && (!Array.isArray(d.shopItems) || !d.shopItems.every(function (item) {
@@ -5796,7 +6238,7 @@ function validateSaveData(d) {
     if (item.kind === 'card') return !!CARDS[item.id];
     if (item.kind === 'relic') return !!RELICS[item.id];
     if (item.kind === 'tool') return !!TOOLS[item.id];
-    return item.kind === 'heal';
+    return item.kind === 'heal' || item.kind === 'trim';
   }))) return '对局存档商店不正确';
   if (d.rewardChoices !== undefined && (!Array.isArray(d.rewardChoices) || !d.rewardChoices.every(function (ch) {
     if (!isPlainObject(ch)) return false;
@@ -5916,6 +6358,7 @@ function renderOverlay() {
       if (node.type === 'normal' && isDeviceRewardLayer((map.chapter - 1) * MAP_CHAPTER_ROWS + r + 1)) {
         return '打赢选 1 件设备';
       }
+      if (node.type === 'boss' && map.chapter === 3 && !state.endless) return '打赢天亮通关 · ' + bossName;
       return typeTips[node.type];
     };
     let rowsHtml = '';
@@ -6043,7 +6486,8 @@ function renderOverlay() {
             '<div>⚡ <b>行动点</b>用来出牌。把<b>机房牌</b>打出去，之后每回合点机房多拿行动点。</div>' +
             '<div>🃏 每回合抽 4 张牌，没打出的回合结束会弃掉。</div>' +
             '<div>🛡️ <b>护盾</b>替你挡伤害；<b>伙伴</b>替你挨打，把防御牌拖到它身上加护盾。</div>' +
-            '<div>🚨 <b>警戒</b>会越涨越高：每 3 点让每回合第一个攻击的敌人伤害 +1，涨满 10 你先挨一下。</div>' +
+            '<div>🚨 <b>警戒</b>是风险货币：越高你打得越疼抽得越多，敌人也更疼；点已用机房可超频主动涨，涨满挨风暴但下回合爆发。</div>' +
+            '<div>⚙️ <b>三条引擎</b>：漏洞层数让敌人越打越疼，协同让伙伴越强，防线保留护盾。打完第 30 层 BOSS 天亮通关，可继续无尽。</div>' +
             '<div>🗺️ 每层在地图上选一站：战斗拿牌、商店买牌、休息回血，每 10 层打一个 BOSS。</div>' +
           '</div>' +
         '</details>' +
@@ -6171,7 +6615,7 @@ function renderOverlay() {
       '<div class="panel">' +
         '<h2>' + title + '</h2>' +
         '<div class="reward-list">' + items + '</div>' +
-        '<button class="btn ghost" onclick="skipReward()">都不要，跳过</button>' +
+        '<button class="btn ghost" onclick="skipReward()">都不要，跳过（预算 +' + (state.rewardType === 'relic' ? 15 : 12) + '）</button>' +
       '</div>';
     return;
   }
@@ -6201,6 +6645,10 @@ function renderOverlay() {
         kicker = '道具 · 消耗品';
         title = tl.name;
         desc = tl.desc;
+      } else if (item.kind === 'trim') {
+        kicker = '删牌服务';
+        title = '精简牌组';
+        desc = '永久移除一张牌。删得越多越贵（已删 ' + (state.shopTrimCount || 0) + ' 张）。';
       } else {
         kicker = '补给';
         title = '速效救心丸';
@@ -6214,10 +6662,28 @@ function renderOverlay() {
         (flavor ? '<div class="shop-flavor">' + escapeHtml(flavor) + '</div>' : '') +
         (item.sold
           ? '<span class="shop-sold">已售出</span>'
-          : '<button class="btn primary small" onclick="buyShopItem(' + i + ')"' + (afford ? '' : ' disabled') + '>购买 · ' + item.cost + ' 预算</button>') +
+          : '<button class="btn primary small" onclick="buyShopItem(' + i + ')"' + (afford ? '' : ' disabled') + '>' + (item.kind === 'trim' ? '删一张牌' : '购买') + ' · ' + item.cost + ' 预算</button>') +
       '</div>';
     }).join('');
     const bossQuote = BIG_BOSS_QUOTES[state.layer % BIG_BOSS_QUOTES.length];
+    if (state.shopTrimPick) {
+      const trimItem = items.find(function (x) { return x.kind === 'trim'; });
+      const trimCards = state.cards.map(function (c, i) {
+        return '<div class="trim-card ' + c.type + '" onclick="shopTrimSelect(' + i + ')">' +
+          '<div class="cost">' + c.cost + '</div>' +
+          '<div class="name' + (c.upgraded ? ' up' : '') + '">' + escapeHtml(c.name) + '</div>' +
+          '<div class="type">' + typeLabel(c.type) + (c.exhaust ? ' · 消耗' : '') + '</div>' +
+          '<div class="desc">' + linkTerms(c.desc) + '</div>' +
+        '</div>';
+      }).join('');
+      ov.innerHTML =
+        '<div class="panel">' +
+          '<h2>删一张牌<span class="sub">' + (trimItem ? trimItem.cost : 0) + ' 预算 · 点牌永久移除</span></h2>' +
+          '<div class="trim-grid">' + trimCards + '</div>' +
+          '<div class="trim-actions"><button class="btn secondary" onclick="shopTrimCancel()">不删了，回去</button></div>' +
+        '</div>';
+      return;
+    }
     ov.innerHTML =
       '<div class="panel shop-panel">' +
         '<div class="shop-head">' +
@@ -6229,7 +6695,7 @@ function renderOverlay() {
         '</div>' +
         (state.budgetApplied
           ? '<div class="shop-applied">本轮经费申请已批复。</div>'
-          : '<div class="shop-apply-row"><button class="btn primary" onclick="applyBudget()">先向老板要钱</button><span class="shop-apply-hint">每进一次商店能要一次，给多少看老板心情。</span></div>') +
+          : '<div class="shop-apply-row"><button class="btn primary" onclick="applyBudget()">先向老板要钱</button><span class="shop-apply-hint">每进一次商店能要一次，保底八成，运气好多批。</span></div>') +
         '<div class="shop-list">' + itemsHtml + '</div>' +
         '<button class="btn secondary" onclick="leaveShop()">离开商店</button>' +
       '</div>';
@@ -6270,6 +6736,29 @@ function renderOverlay() {
     return;
   }
 
+  if (p === 'victory') {
+    ov.classList.remove('hidden');
+    ov.innerHTML =
+      '<div class="panel">' +
+        '<h2>🌅 天亮了</h2>' +
+        '<p class="lead">你撑过了 3 章 30 层，防线守住了。最高纪录：第 <b>' + Math.max(getBest(), state.layer) + '</b> 层。</p>' +
+        recapCardHtml(recapData('win')) +
+        (state.victorySettled
+          ? '<p class="lead">本局结算：获得 <b>+' + (state.lastGain || 0) + '</b> 加班费。当前加班费：<b>' + (meta ? meta.points : 0) + '</b>。</p>' +
+            '<div class="start-actions">' +
+              '<button class="btn primary" onclick="restartRun()">再来一局</button>' +
+              '<button class="btn secondary" onclick="resetGame()">换个岗位</button>' +
+              '<button class="btn secondary" onclick="openMeta(\'cards\')">图鉴与养成</button>' +
+            '</div>'
+          : '<p class="lead">收工结算加班费（含通关奖金 100），或者继续无尽值班冲纪录。</p>' +
+            '<div class="start-actions">' +
+              '<button class="btn primary" onclick="continueEndless()">继续无尽</button>' +
+              '<button class="btn secondary" onclick="finishVictory()">收工结算</button>' +
+            '</div>') +
+      '</div>';
+    return;
+  }
+
   if (p === 'gameover') {
     ov.classList.remove('hidden');
     ov.innerHTML =
@@ -6302,16 +6791,17 @@ function renderMetaOverlay() {
     const archFilters = [['all', '全部玩法'], ['infra', '机房'], ['fort', '纵深防御'], ['buy', '安全采购'], ['vuln', '漏洞管理'], ['energy', '值班过载'], ['ctrl', '应急处置'], ['synergy', '值班联动'], ['neutral', '中立']];
     const rarityFilters = [['all', '全部稀有度'], ['common', '普通'], ['rare', '稀有'], ['epic', '史诗'], ['legend', '传说']];
     const lockedCount = REWARD_IDS.filter(function (id) { return DEFAULT_UNLOCKED_CARDS.indexOf(id) === -1; }).length;
-    let filterHtml = '<div class="meta-desc">共 ' + Object.keys(CARDS).length + ' 张卡（初始 5 张 + 奖励池 ' + REWARD_IDS.length +
-      ' 张），默认解锁 ' + DEFAULT_UNLOCKED_CARDS.length + ' 张，其余 ' + lockedCount + ' 张每张 ' + CARD_UNLOCK_COST +
-      ' 加班费解锁。奖励保底：1 张职业主玩法 + 1 张跟你牌组走的玩法（转型也跟得上）。</div>' +
-      '<div class="meta-filter-row">'; + archFilters.map(function (a) {
+    let filterHtml = '<div class="meta-desc">共 ' + (Object.keys(CARDS).length - 1) + ' 张可收集卡（初始 5 张 + 奖励池 ' + REWARD_IDS.length +
+      ' 张，另有 1 张敌人塞的废牌不计入），默认解锁 ' + DEFAULT_UNLOCKED_CARDS.length + ' 张（含全部伙伴与关键引擎牌），其余 ' + lockedCount + ' 张每张 ' + CARD_UNLOCK_COST +
+      ' 加班费解锁。奖励最多保底 1 张玩法牌，其余自由抽，引擎核心牌另有出现通道。</div>' +
+      '<div class="meta-filter-row">' + archFilters.map(function (a) {
       return '<button class="meta-filter-btn' + (metaArchFilter === a[0] ? ' active' : '') + '" onclick="setCardFilter(\'arch\',\'' + a[0] + '\')">' + a[1] + '</button>';
     }).join('') + '</div>';
     filterHtml += '<div class="meta-filter-row">' + rarityFilters.map(function (r) {
       return '<button class="meta-filter-btn' + (metaRarityFilter === r[0] ? ' active' : '') + '" onclick="setCardFilter(\'rarity\',\'' + r[0] + '\')">' + r[1] + '</button>';
     }).join('') + '</div>';
     const filteredIds = Object.keys(CARDS).filter(function (id) {
+      if (id === 'junk') return false;
       const c = CARDS[id];
       if (metaArchFilter !== 'all' && c.arch !== metaArchFilter) return false;
       if (metaRarityFilter !== 'all' && c.rarity !== metaRarityFilter) return false;
@@ -6358,6 +6848,31 @@ function renderMetaOverlay() {
           : '<button class="btn primary small" onclick="unlockRelic(\'' + id + '\')"' + (points >= RELIC_UNLOCK_COST ? '' : ' disabled') + '>解锁 · ' + RELIC_UNLOCK_COST + ' 加班费</button>') +
       '</div>';
     }).join('') + '</div>';
+  } else if (metaView === 'stats') {
+    const st = loadLocalStats();
+    const rows = Object.keys(st.cards).filter(function (id) { return CARDS[id]; }).map(function (id) {
+      const e = st.cards[id];
+      return { id: id, name: CARDS[id].name, seen: e.seen || 0, picked: e.picked || 0, skipped: e.skipped || 0 };
+    });
+    const byPicked = rows.slice().sort(function (a, b) { return b.picked - a.picked; }).slice(0, 8);
+    const bySkipped = rows.slice().sort(function (a, b) { return b.skipped - a.skipped; }).slice(0, 8);
+    const fmt = function (list, key) {
+      if (!list.length) return '<div class="meta-desc">暂无数据，打几局再来看。</div>';
+      return list.map(function (r) {
+        return '<div class="meta-desc">' + escapeHtml(r.name) + '：出现 ' + r.seen + ' · 选 ' + r.picked + ' · 跳过时在场 ' + r.skipped + '</div>';
+      }).join('');
+    };
+    const runs = st.runs.slice(-10).reverse();
+    const runsHtml = runs.length ? runs.map(function (r) {
+      const roleName = ROLES[r.role] ? ROLES[r.role].name : r.role;
+      return '<div class="meta-desc">' + escapeHtml(roleName) + ' · 第 ' + r.layer + ' 层 · ' +
+        (r.outcome === 'win' ? '🌅 通关' : '倒下' + (r.cause ? '（' + escapeHtml(r.cause) + '）' : '')) + '</div>';
+    }).join('') : '<div class="meta-desc">暂无记录。</div>';
+    body = '<div class="meta-desc">只存在这台设备的浏览器里，不联网、不收集。用来看哪张牌总被跳过、常死在哪。</div>' +
+      '<h3>最常选的牌</h3>' + fmt(byPicked, 'picked') +
+      '<h3>最常被跳过的牌</h3>' + fmt(bySkipped, 'skipped') +
+      '<h3>最近值班记录</h3>' + runsHtml +
+      '<button class="btn secondary small" onclick="clearLocalStats()">清空本地统计</button>';
   } else {
     body = '<div class="meta-joke">值班津贴 · 公司不给报销，但加班费能买命。</div>' +
       '<div class="meta-upgrade-list">' + META_UPGRADES.map(function (u) {
@@ -6379,9 +6894,10 @@ function renderMetaOverlay() {
       '<button class="icon-btn" onclick="closeMeta()">关闭</button>' +
     '</div>' +
     '<div class="meta-tabs">' +
-      '<button class="meta-tab' + (metaView === 'cards' ? ' active' : '') + '" onclick="setMetaTab(\'cards\')">卡牌 ' + metaCardCount() + '/' + Object.keys(CARDS).length + '</button>' +
+      '<button class="meta-tab' + (metaView === 'cards' ? ' active' : '') + '" onclick="setMetaTab(\'cards\')">卡牌 ' + metaCardCount() + '/' + (Object.keys(CARDS).length - 1) + '</button>' +
       '<button class="meta-tab' + (metaView === 'relics' ? ' active' : '') + '" onclick="setMetaTab(\'relics\')">设备 ' + metaRelicCount() + '/' + Object.keys(RELICS).length + '</button>' +
       '<button class="meta-tab' + (metaView === 'upgrades' ? ' active' : '') + '" onclick="setMetaTab(\'upgrades\')">永久升级</button>' +
+      '<button class="meta-tab' + (metaView === 'stats' ? ' active' : '') + '" onclick="setMetaTab(\'stats\')">本地统计</button>' +
     '</div>' +
     body +
     '</div>';
