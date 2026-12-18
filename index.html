@@ -1204,7 +1204,7 @@ const TOOLS = {
   forensic:  { id: 'forensic',  name: '取证 U 盘',   price: 22, desc: '抽 3 张牌。', use: function () { drawCards(3); } },
   breaker:   { id: 'breaker',   name: '应急断网器', price: 28, desc: '对所有敌人造成 8 点伤害。', use: function () { dealDamageAll(8); } },
   powerbank: { id: 'powerbank', name: '备用电源',   price: 26, desc: '本回合 +2 行动点，抽 1 张牌。', use: function () { state.energy += 2; drawCards(1); } },
-  contractor:{ id: 'contractor',name: '外包呼叫卡', price: 30, desc: '召唤 1 个随机前排伙伴。', use: function () { const ids = ['firewall', 'wafcloud', 'edr', 'honeynet', 'zt']; summonCompanion(ids[rand(ids.length)]); } },
+  contractor:{ id: 'contractor',name: '外包呼叫卡', price: 30, desc: '召唤 1 个随机前排伙伴（同名不叠加，重复只修复）。', use: function () { const ids = ['firewall', 'wafcloud', 'edr', 'honeynet', 'zt']; summonCompanion(ids[rand(ids.length)]); } },
   mute:      { id: 'mute',      name: '警戒静音器', price: 18, desc: '警戒清零，抽 1 张牌。', use: function () { state.alert = 0; drawCards(1); } }
 };
 function toolCost(tool) { return Math.max(1, Math.round((tool.price || 24) * (currentEnv().shopDiscount || 1))); }
@@ -1219,18 +1219,23 @@ function evGainTool() {
 }
 
 /* ---------- 伙伴（由伙伴卡召唤的常驻防御，本场战斗有效） ---------- */
+/* 前排（front）替你挨打；后排不挡普通攻击，但耐久有限：每次触发磨损 2 点，
+   群攻和「猎伙伴」也能打到它。所有伙伴同名唯一，重复部署只修复刷新。 */
+const COMPANION_WEAR = 2;
 const COMPANIONS = {
-  firewall: { id: 'firewall', name: '防火墙',       desc: '每回合开始获得 5 点护盾。会替你挨打。', effect: 'block', value: 5, color: '#58a6ff', hp: 30 },
-  ids:      { id: 'ids',      name: 'IDS 入侵检测', desc: '每回合开始多抽 1 张牌。', effect: 'draw', value: 1, color: '#3fb950' },
-  wafcloud: { id: 'wafcloud', name: 'WAF 云防护',    desc: '每回合开始对威胁造成 3 点伤害。会替你挨打。', effect: 'damage', value: 3, color: '#f0883e', hp: 24 },
-  edr:      { id: 'edr',      name: 'EDR 探针',      desc: '敌人每次攻击后受到 4 点反制伤害。生命随层数成长。', effect: 'counter', value: 4, color: '#f85149', hp: 20 },
-  honeynet: { id: 'honeynet', name: '蜜罐网络',      desc: '每回合开始对威胁造成 2 点伤害并获得 2 点护盾。会替你挨打。', effect: 'both', value: 2, color: '#d29922', hp: 24 },
-  soc:      { id: 'soc',      name: 'SOC 监控台',    desc: '每回合开始恢复 1 点生命，并降低 1 点警戒。', effect: 'heal', value: 1, color: '#d2a8ff' },
-  soc_analyst: { id: 'soc_analyst', name: 'SOC 值班员', desc: '每回合开始获得 2 点护盾。', effect: 'block', value: 2, color: '#d2a8ff' },
-  responder: { id: 'responder', name: '应急响应员', desc: '每回合开始对威胁造成 2 点伤害。', effect: 'damage', value: 2, color: '#f0883e' },
-  bastion:  { id: 'bastion',  name: '堡垒机',        desc: '每回合额外获得 1 点行动点。', effect: 'energy', value: 1, color: '#79c0ff' },
-  zt:       { id: 'zt',       name: '零信任网关',    desc: '敌人每次攻击伤害 -2。会替你挨打。', effect: 'reduce', value: 2, color: '#56d364', hp: 30 }
+  firewall: { id: 'firewall', name: '防火墙',       desc: '前排：每回合开始获得 5 点护盾。会替你挨打。', effect: 'block', value: 5, color: '#58a6ff', hp: 30, front: true },
+  ids:      { id: 'ids',      name: 'IDS 入侵检测', desc: '后排耐久 14：每回合开始多抽 1 张牌，触发后磨损 2。', effect: 'draw', value: 1, color: '#3fb950', hp: 14 },
+  wafcloud: { id: 'wafcloud', name: 'WAF 云防护',    desc: '前排：每回合开始对威胁造成 3 点伤害。会替你挨打。', effect: 'damage', value: 3, color: '#f0883e', hp: 24, front: true },
+  edr:      { id: 'edr',      name: 'EDR 探针',      desc: '前排：敌人每次攻击后受到 4 点反制伤害。会替你挨打。', effect: 'counter', value: 4, color: '#f85149', hp: 20, front: true },
+  honeynet: { id: 'honeynet', name: '蜜罐网络',      desc: '前排：每回合开始对威胁造成 2 点伤害并获得 2 点护盾。会替你挨打。', effect: 'both', value: 2, color: '#d29922', hp: 24, front: true },
+  soc:      { id: 'soc',      name: 'SOC 监控台',    desc: '后排耐久 12：每回合开始警戒 -1；若警戒 ≥3，再恢复 1 点生命。触发后磨损 2。', effect: 'heal', value: 1, color: '#d2a8ff', hp: 12 },
+  soc_analyst: { id: 'soc_analyst', name: 'SOC 值班员', desc: '后排耐久 16：每回合开始获得 2 点护盾，触发后磨损 2。', effect: 'block', value: 2, color: '#d2a8ff', hp: 16 },
+  responder: { id: 'responder', name: '应急响应员', desc: '后排耐久 16：每回合开始对威胁造成 2 点伤害，触发后磨损 2。', effect: 'damage', value: 2, color: '#f0883e', hp: 16 },
+  bastion:  { id: 'bastion',  name: '堡垒机',        desc: '后排耐久 14：每回合额外获得 1 点行动点，触发后磨损 2。', effect: 'energy', value: 1, color: '#79c0ff', hp: 14 },
+  zt:       { id: 'zt',       name: '零信任网关',    desc: '前排：敌人每次攻击伤害 -2。会替你挨打。', effect: 'reduce', value: 2, color: '#56d364', hp: 30, front: true }
 };
+function isFrontCompanion(c) { const t = c && COMPANIONS[c.id]; return !!(t && t.front); }
+function synergyBonus() { return Math.min(3, Math.floor(((state && state.synergyStacks) || 0) / 3)); }
 
 /* ---------- 卡牌 ---------- */
 const CARDS = {
@@ -1247,14 +1252,14 @@ const CARDS = {
   node_outsource: { id: 'node_outsource', name: '外包值守节点', type: 'infra', cost: 0, output: 1, drawOnDeploy: 1, desc: '打出去抽 1 张牌；之后每回合点它，+1 行动点。' },
 
   /* —— 值班联动：队友 / 安全系统 / 规则 —— */
-  staff_soc: { id: 'staff_soc', name: 'SOC 值班员', type: 'person', cost: 1, desc: '上线队友：若你已有安全系统，抽 1 张牌；此后每回合开始获得 2 点护盾。', play: function () { if (state.systems && state.systems.length) { drawCards(1); log('联动：SOC 值班员调用安全系统，抽 1 张牌。'); } summonCompanion('soc_analyst'); } },
-  staff_ir: { id: 'staff_ir', name: '应急响应员', type: 'person', cost: 1, desc: '上线队友：若你已有规则，获得 4 点护盾；此后每回合开始造成 2 点伤害。', play: function () { if (state.policies && state.policies.length) { gainBlock(4); log('联动：应急响应员按规则执行，获得 4 点护盾。'); } summonCompanion('responder'); } },
-  sys_siem: { id: 'sys_siem', name: 'SIEM 关联平台', type: 'system', cost: 2, desc: '上线：进入联动栏。你每上线一张规则或队友，若本回合尚未触发，抽 1 张牌。', play: function () { state.systems.push('sys_siem'); log('上线安全系统「SIEM 关联平台」。'); } },
-  sys_edr: { id: 'sys_edr', name: 'EDR 控制台', type: 'system', cost: 1, desc: '上线：进入联动栏。你每上线一名队友，获得 3 点护盾。', play: function () { state.systems.push('sys_edr'); log('上线安全系统「EDR 控制台」。'); } },
-  sys_backup: { id: 'sys_backup', name: '备份校验系统', type: 'system', cost: 1, desc: '上线：进入联动栏。每回合开始时，若你已有规则，获得 3 点护盾。', play: function () { state.systems.push('sys_backup'); log('上线安全系统「备份校验系统」。'); } },
-  pol_monitor: { id: 'pol_monitor', name: '持续监测规则', type: 'policy', cost: 1, desc: '上线：进入联动栏。每回合首次部署机房时，抽 1 张牌。', play: function () { state.policies.push('pol_monitor'); log('上线规则「持续监测规则」。'); } },
-  pol_leastpriv: { id: 'pol_leastpriv', name: '最小权限规则', type: 'policy', cost: 2, desc: '上线：进入联动栏。每回合你的第一张牌费用 -1。', play: function () { state.policies.push('pol_leastpriv'); log('上线规则「最小权限规则」。'); } },
-  pol_zerotrust: { id: 'pol_zerotrust', name: '零信任访问规则', type: 'policy', cost: 2, desc: '上线：进入联动栏；获得 4 点护盾。每回合开始获得 2 点护盾；若你已有安全系统，改为 3 点。', play: function () { state.policies.push('pol_zerotrust'); log('上线规则「零信任访问规则」。'); gainBlock(4); } },
+  staff_soc: { id: 'staff_soc', name: 'SOC 值班员', type: 'person', cost: 1, exhaust: true, desc: '上线队友（后排耐久 16）：若你已有安全系统，抽 1 张牌；此后每回合开始获得 2 点护盾，触发后磨损 2。同名不叠加，重复打出只修复。消耗。', play: function () { if (state.systems && state.systems.length) { drawCards(1); log('联动：SOC 值班员调用安全系统，抽 1 张牌。'); } summonCompanion('soc_analyst'); } },
+  staff_ir: { id: 'staff_ir', name: '应急响应员', type: 'person', cost: 1, exhaust: true, desc: '上线队友（后排耐久 16）：若你已有规则，获得 4 点护盾；此后每回合开始造成 2 点伤害，触发后磨损 2。同名不叠加，重复打出只修复。消耗。', play: function () { if (state.policies && state.policies.length) { gainBlock(4); log('联动：应急响应员按规则执行，获得 4 点护盾。'); } summonCompanion('responder'); } },
+  sys_siem: { id: 'sys_siem', name: 'SIEM 关联平台', type: 'system', cost: 2, exhaust: true, desc: '上线：进入联动栏。你每上线一张规则或队友，若本回合尚未触发，抽 1 张牌。同名不叠加，重复打出抽 1 张。消耗。', play: function () { deployOps('systems', 'sys_siem'); } },
+  sys_edr: { id: 'sys_edr', name: 'EDR 控制台', type: 'system', cost: 1, exhaust: true, desc: '上线：进入联动栏。你每上线一名队友，获得 3 点护盾。同名不叠加，重复打出抽 1 张。消耗。', play: function () { deployOps('systems', 'sys_edr'); } },
+  sys_backup: { id: 'sys_backup', name: '备份校验系统', type: 'system', cost: 1, exhaust: true, desc: '上线：进入联动栏。每回合开始时，若你已有规则，获得 3 点护盾。同名不叠加，重复打出抽 1 张。消耗。', play: function () { deployOps('systems', 'sys_backup'); } },
+  pol_monitor: { id: 'pol_monitor', name: '持续监测规则', type: 'policy', cost: 1, exhaust: true, desc: '上线：进入联动栏。每回合首次部署机房时，抽 1 张牌。同名不叠加，重复打出抽 1 张。消耗。', play: function () { deployOps('policies', 'pol_monitor'); } },
+  pol_leastpriv: { id: 'pol_leastpriv', name: '最小权限规则', type: 'policy', cost: 2, exhaust: true, desc: '上线：进入联动栏。每回合你的第一张牌费用 -1。同名不叠加，重复打出抽 1 张。消耗。', play: function () { deployOps('policies', 'pol_leastpriv'); } },
+  pol_zerotrust: { id: 'pol_zerotrust', name: '零信任访问规则', type: 'policy', cost: 2, exhaust: true, desc: '上线：进入联动栏；获得 4 点护盾。每回合开始获得 2 点护盾；若你已有安全系统，改为 3 点。同名不叠加，重复打出只抽 1 张。消耗。', play: function () { if (deployOps('policies', 'pol_zerotrust')) gainBlock(4); } },
 
   /* —— 奖励池（旧） —— */
   sast:        { id: 'sast',        name: '代码扫描 SAST', type: 'attack',  cost: 1, desc: '造成 6 点伤害，抽 1 张牌。', play: function () { dealDamage(6); drawCards(1); } },
@@ -1290,14 +1295,14 @@ const CARDS = {
   sitaware:    { id: 'sitaware',    name: '态势感知',      type: 'skill',   cost: 0, exhaust: true, desc: '警戒 +2，抽 1 张牌。消耗。', play: function () { addAlert(2); drawCards(1); } },
 
   /* —— 伙伴卡（召唤常驻防御，本场战斗有效） —— */
-  p_firewall:  { id: 'p_firewall',  name: '防火墙',       type: 'partner', cost: 2, companion: 'firewall', desc: '召唤伙伴 防火墙：每回合开始获得 5 点护盾。会替你挨打。', play: function () { summonCompanion('firewall'); } },
-  p_ids:       { id: 'p_ids',       name: 'IDS 入侵检测', type: 'partner', cost: 1, companion: 'ids',      desc: '召唤伙伴 IDS 入侵检测：每回合开始多抽 1 张牌。', play: function () { summonCompanion('ids'); } },
-  p_wafcloud:  { id: 'p_wafcloud',  name: 'WAF 云防护',   type: 'partner', cost: 2, companion: 'wafcloud', desc: '召唤伙伴 WAF 云防护：每回合开始对威胁造成 3 点伤害。会替你挨打。', play: function () { summonCompanion('wafcloud'); } },
-  p_edr:       { id: 'p_edr',       name: 'EDR 探针',     type: 'partner', cost: 1, companion: 'edr',      desc: '召唤伙伴 EDR 探针：敌人每次攻击后受到 4 点反制伤害。生命随层数成长。', play: function () { summonCompanion('edr'); } },
-  p_honeynet:  { id: 'p_honeynet',  name: '蜜罐网络',     type: 'partner', cost: 2, companion: 'honeynet', desc: '召唤伙伴 蜜罐网络：每回合开始造成 2 点伤害并获得 2 点护盾。会替你挨打。', play: function () { summonCompanion('honeynet'); } },
-  p_soc:       { id: 'p_soc',       name: 'SOC 监控台',   type: 'partner', cost: 1, companion: 'soc',      desc: '召唤伙伴 SOC 监控台：每回合开始恢复 1 点生命，并降低 1 点警戒。', play: function () { summonCompanion('soc'); } },
-  p_bastion:   { id: 'p_bastion',   name: '堡垒机',       type: 'partner', cost: 2, companion: 'bastion',  desc: '召唤伙伴 堡垒机：每回合额外获得 1 点行动点。', play: function () { summonCompanion('bastion'); } },
-  p_zt:        { id: 'p_zt',        name: '零信任网关',   type: 'partner', cost: 2, companion: 'zt',       desc: '召唤伙伴 零信任网关：敌人每次攻击伤害 -2。会替你挨打。', play: function () { summonCompanion('zt'); } },
+  p_firewall:  { id: 'p_firewall',  name: '防火墙',       type: 'partner', cost: 2, companion: 'firewall', exhaust: true, desc: '召唤前排伙伴 防火墙（生命 30）：每回合开始获得 5 点护盾。会替你挨打。同名不叠加，重复打出只修复。消耗。', play: function () { summonCompanion('firewall'); } },
+  p_ids:       { id: 'p_ids',       name: 'IDS 入侵检测', type: 'partner', cost: 1, companion: 'ids', exhaust: true, desc: '召唤后排伙伴 IDS 入侵检测（耐久 14）：每回合开始多抽 1 张牌，触发后磨损 2。同名不叠加，重复打出只修复。消耗。', play: function () { summonCompanion('ids'); } },
+  p_wafcloud:  { id: 'p_wafcloud',  name: 'WAF 云防护',   type: 'partner', cost: 2, companion: 'wafcloud', exhaust: true, desc: '召唤前排伙伴 WAF 云防护（生命 24）：每回合开始对威胁造成 3 点伤害。会替你挨打。同名不叠加，重复打出只修复。消耗。', play: function () { summonCompanion('wafcloud'); } },
+  p_edr:       { id: 'p_edr',       name: 'EDR 探针',     type: 'partner', cost: 1, companion: 'edr', exhaust: true, desc: '召唤前排伙伴 EDR 探针（生命 20）：敌人每次攻击后受到 4 点反制伤害。会替你挨打。同名不叠加，重复打出只修复。消耗。', play: function () { summonCompanion('edr'); } },
+  p_honeynet:  { id: 'p_honeynet',  name: '蜜罐网络',     type: 'partner', cost: 2, companion: 'honeynet', exhaust: true, desc: '召唤前排伙伴 蜜罐网络（生命 24）：每回合开始造成 2 点伤害并获得 2 点护盾。会替你挨打。同名不叠加，重复打出只修复。消耗。', play: function () { summonCompanion('honeynet'); } },
+  p_soc:       { id: 'p_soc',       name: 'SOC 监控台',   type: 'partner', cost: 1, companion: 'soc', exhaust: true, desc: '召唤后排伙伴 SOC 监控台（耐久 12）：每回合开始警戒 -1；若警戒 ≥3，再恢复 1 点生命。触发后磨损 2。同名不叠加，重复打出只修复。消耗。', play: function () { summonCompanion('soc'); } },
+  p_bastion:   { id: 'p_bastion',   name: '堡垒机',       type: 'partner', cost: 2, companion: 'bastion', exhaust: true, desc: '召唤后排伙伴 堡垒机（耐久 14）：每回合额外获得 1 点行动点，触发后磨损 2。同名不叠加，重复打出只修复。消耗。', play: function () { summonCompanion('bastion'); } },
+  p_zt:        { id: 'p_zt',        name: '零信任网关',   type: 'partner', cost: 2, companion: 'zt', exhaust: true, desc: '召唤前排伙伴 零信任网关（生命 30）：敌人每次攻击伤害 -2。会替你挨打。同名不叠加，重复打出只修复。消耗。', play: function () { summonCompanion('zt'); } },
 
   /* —— 新机制卡（消耗 / 漏洞联动） —— */
   surge:       { id: 'surge',       name: '临时加服务器', type: 'skill',   cost: 0, exhaust: true, desc: '获得 1 点行动点。消耗。', play: function () { state.energy += 1; } },
@@ -1324,13 +1329,13 @@ const CARDS = {
   denydefault:  { id: 'denydefault',  name: '默认拒绝',       type: 'defense', cost: 2, desc: '获得 12 点护盾，使所有敌人虚弱 1 回合。', play: function () { gainBlock(12); applyWeakAll(1); } },
 
   /* —— 安全采购 / 外包驻场（buy） —— */
-  renewal:    { id: 'renewal',    name: '外包续约',   type: 'skill',   cost: 1, desc: '所有前排伙伴恢复 4 点生命、获得 3 点护盾，协同 +1 层。', play: function () { healAllPartners(4); shieldAllPartners(3); addSynergy(1); } },
+  renewal:    { id: 'renewal',    name: '外包续约',   type: 'skill',   cost: 1, desc: '所有伙伴恢复 4 点生命、获得 3 点护盾，协同 +1 层。', play: function () { healAllPartners(4); shieldAllPartners(3); addSynergy(1); } },
   onsitepro:  { id: 'onsitepro',  name: '驻场工程师', type: 'defense', cost: 1, desc: '获得 5 点护盾；若你有伙伴，抽 1 张牌。', play: function () { gainBlock(5); if (Array.isArray(state.companions) && state.companions.length > 0) drawCards(1); } },
-  acceptance: { id: 'acceptance', name: '设备验收',   type: 'defense', cost: 1, desc: '所有前排伙伴获得 4 点护盾，协同 +1 层，抽 1 张牌。', play: function () { shieldAllPartners(4); addSynergy(1); drawCards(1); } },
-  vendorsummit: { id: 'vendorsummit', name: '供应商大会', type: 'skill', cost: 1, desc: '抽 2 张牌，协同 +1 层；每有一种伙伴，前排伙伴各 +1 护盾。', play: function () { drawCards(2); addSynergy(1); shieldAllPartners(companionKinds()); } },
+  acceptance: { id: 'acceptance', name: '设备验收',   type: 'defense', cost: 1, desc: '所有伙伴获得 4 点护盾，协同 +1 层，抽 1 张牌。', play: function () { shieldAllPartners(4); addSynergy(1); drawCards(1); } },
+  vendorsummit: { id: 'vendorsummit', name: '供应商大会', type: 'skill', cost: 1, desc: '抽 2 张牌，协同 +1 层；每有一种伙伴，伙伴各 +1 护盾。', play: function () { drawCards(2); addSynergy(1); shieldAllPartners(companionKinds()); } },
   multivendor:  { id: 'multivendor',  name: '多供应商策略', type: 'skill', cost: 1, desc: '本回合下一张伙伴牌费用 -2，抽 1 张牌。', play: function () { state.nextDiscount = { amount: 2, kind: 'partner' }; drawCards(1); } },
   shifts:       { id: 'shifts',       name: '三班倒',       type: 'skill', cost: 2, desc: '协同 +2 层，立即再次触发所有伙伴效果。', play: function () { addSynergy(2); triggerCompanions(); } },
-  alloutsource: { id: 'alloutsource', name: '全员外包',     type: 'skill', cost: 3, desc: '召唤 2 个随机前排伙伴（生命随层数成长）。', play: function () { shuffle(['firewall', 'wafcloud', 'edr', 'honeynet', 'zt']).slice(0, 2).forEach(function (cid) { summonCompanion(cid); }); } },
+  alloutsource: { id: 'alloutsource', name: '全员外包',     type: 'skill', cost: 3, desc: '召唤 2 个随机前排伙伴（生命随层数成长；同名不叠加，重复只修复）。', play: function () { shuffle(['firewall', 'wafcloud', 'edr', 'honeynet', 'zt']).slice(0, 2).forEach(function (cid) { summonCompanion(cid); }); } },
 
   /* —— 漏洞管理 / 红队评估（vuln） —— */
   vulnscan:     { id: 'vulnscan',     name: '漏洞扫描',   type: 'attack', cost: 1, desc: '造成 4 点伤害，目标漏洞 +1 层。', play: function () { dealDamage(4); applyVuln(1); } },
@@ -1541,7 +1546,7 @@ const UPGRADES = {
   p_wafcloud:  { cost: 1 },
   p_edr:       { cost: 0 },
   p_honeynet:  { cost: 1 },
-  p_soc:       { cost: 0 },
+  p_soc:       { cost: 1, desc: '召唤后排伙伴 SOC 监控台（耐久 18）：每回合开始警戒 -1；若警戒 ≥3，再恢复 1 点生命。触发后磨损 2。同名不叠加，重复打出只修复。消耗。', play: function () { summonCompanion('soc', { bonusHp: 6 }); } },
   p_bastion:   { cost: 1 },
   p_zt:        { cost: 1 },
   /* 新机制卡 */
@@ -1568,10 +1573,10 @@ const UPGRADES = {
   denydefault:  { desc: '获得 14 点护盾，使所有敌人虚弱 2 回合。', play: function () { gainBlock(14); applyWeakAll(2); } },
 
   /* —— 新卡：安全采购 —— */
-  renewal:      { desc: '所有前排伙伴恢复 6 点生命、获得 4 点护盾，协同 +1 层。', play: function () { healAllPartners(6); shieldAllPartners(4); addSynergy(1); } },
+  renewal:      { desc: '所有伙伴恢复 6 点生命、获得 4 点护盾，协同 +1 层。', play: function () { healAllPartners(6); shieldAllPartners(4); addSynergy(1); } },
   onsitepro:    { desc: '获得 7 点护盾；若你有伙伴，抽 1 张牌。', play: function () { gainBlock(7); if (Array.isArray(state.companions) && state.companions.length > 0) drawCards(1); } },
-  acceptance:   { desc: '所有前排伙伴获得 6 点护盾，协同 +1 层，抽 1 张牌。', play: function () { shieldAllPartners(6); addSynergy(1); drawCards(1); } },
-  vendorsummit: { desc: '抽 2 张牌，协同 +2 层；每有一种伙伴，前排伙伴各 +2 护盾。', play: function () { drawCards(2); addSynergy(2); shieldAllPartners(companionKinds() * 2); } },
+  acceptance:   { desc: '所有伙伴获得 6 点护盾，协同 +1 层，抽 1 张牌。', play: function () { shieldAllPartners(6); addSynergy(1); drawCards(1); } },
+  vendorsummit: { desc: '抽 2 张牌，协同 +2 层；每有一种伙伴，伙伴各 +2 护盾。', play: function () { drawCards(2); addSynergy(2); shieldAllPartners(companionKinds() * 2); } },
   multivendor:  { cost: 0 },
   shifts:       { cost: 1 },
   alloutsource: { cost: 2 },
@@ -2781,8 +2786,8 @@ function loadGameFromRaw(raw) {
         return node;
       }),
       infraDeployedThisTurn: typeof d.infraDeployedThisTurn === 'number' ? d.infraDeployedThisTurn : 0,
-      systems: (Array.isArray(d.systems) ? d.systems : []).filter(function (id) { return CARDS[id] && CARDS[id].type === 'system'; }),
-      policies: (Array.isArray(d.policies) ? d.policies : []).filter(function (id) { return CARDS[id] && CARDS[id].type === 'policy'; }),
+      systems: Array.from(new Set((Array.isArray(d.systems) ? d.systems : []).filter(function (id) { return CARDS[id] && CARDS[id].type === 'system'; }))),
+      policies: Array.from(new Set((Array.isArray(d.policies) ? d.policies : []).filter(function (id) { return CARDS[id] && CARDS[id].type === 'policy'; }))),
       siemUsedThisTurn: !!d.siemUsedThisTurn,
       monitorUsedThisTurn: !!d.monitorUsedThisTurn,
       leastPrivUsedThisTurn: !!d.leastPrivUsedThisTurn,
@@ -2825,14 +2830,15 @@ function loadGameFromRaw(raw) {
         }
         const t = cid ? COMPANIONS[cid] : null;
         if (!t) return null;
-        if (t.hp) {
-          const maxHp = (typeof entryMaxHp === 'number' && entryMaxHp > 0) ? entryMaxHp : t.hp;
-          let hp = typeof entryHp === 'number' ? entryHp : maxHp;
-          if (hp <= 0) return null;
-          return { id: cid, hp: Math.min(maxHp, hp), maxHp: maxHp, block: Math.max(0, entryBlock) };
-        }
-        return { id: cid };
-      }).filter(function (c) { return !!c; }),
+        /* 旧存档后排伙伴没有 hp/maxHp：按当前耐久给默认值，不再永生 */
+        const maxHp = (typeof entryMaxHp === 'number' && entryMaxHp > 0) ? entryMaxHp : companionHpFor(cid, d.layer);
+        let hp = typeof entryHp === 'number' ? entryHp : maxHp;
+        if (hp <= 0) return null;
+        return { id: cid, hp: Math.min(maxHp, hp), maxHp: maxHp, block: Math.max(0, entryBlock) };
+      }).filter(function (c) { return !!c; }).filter(function (c, i, arr) {
+        /* 旧存档可能叠了多个同名伙伴：只保留血量最高的一个 */
+        return arr.findIndex(function (o) { return o.id === c.id && o.hp >= c.hp; }) === i;
+      }),
       guardIdx: typeof d.guardIdx === 'number' ? d.guardIdx : -1,
       trimSelected: typeof d.trimSelected === 'number' ? d.trimSelected : -1,
       eventId: typeof d.eventId === 'string' ? d.eventId : '',
@@ -3306,9 +3312,33 @@ function liveDefender() {
   if (!state || !Array.isArray(state.companions)) return null;
   for (let i = 0; i < state.companions.length; i++) {
     const c = state.companions[i];
-    if (c && c.maxHp && c.hp > 0) return c;
+    if (c && c.maxHp && c.hp > 0 && isFrontCompanion(c)) return c;
   }
   return null;
+}
+function aliveCompanions() {
+  if (!state || !Array.isArray(state.companions)) return [];
+  const out = [];
+  state.companions.forEach(function (c, i) {
+    if (c && c.maxHp && c.hp > 0) {
+      const ct = COMPANIONS[c.id] || {};
+      out.push({ idx: i, comp: c, name: ct.name || c.id, front: isFrontCompanion(c) });
+    }
+  });
+  return out;
+}
+/* 系统/规则同名唯一：重复上线不叠加，改为抽 1 张牌补偿（牌本身消耗） */
+function deployOps(kind, id) {
+  if (!Array.isArray(state[kind])) state[kind] = [];
+  const card = CARDS[id];
+  if (state[kind].indexOf(id) !== -1) {
+    log('「' + (card ? card.name : id) + '」已上线，同名不叠加，抽 1 张牌。');
+    drawCards(1);
+    return false;
+  }
+  state[kind].push(id);
+  log(kind === 'systems' ? '上线安全系统「' + card.name + '」。' : '上线规则「' + card.name + '」。');
+  return true;
 }
 
 /* BOSS 狂暴预告：血量已到狂暴线但尚未行动时，下一次行动会先换成狂暴招式，
@@ -3334,15 +3364,8 @@ function enemyTargetType(move) {
 function enemyTargetInfo(move, e) {
   if (!move || !(move.dmg > 0)) return null;
   const type = enemyTargetType(move);
-  const alive = [];
-  if (state && Array.isArray(state.companions)) {
-    state.companions.forEach(function (c, i) {
-      if (c && c.maxHp && c.hp > 0) {
-        const ct = COMPANIONS[c.id] || {};
-        alive.push({ idx: i, comp: c, name: ct.name || c.id });
-      }
-    });
-  }
+  const alive = aliveCompanions();
+  const front = alive.filter(function (a) { return a.front; });
   if (type === 'player') {
     return { type: 'player', label: '你', note: '绕过前排', partnerIndexes: [] };
   }
@@ -3350,19 +3373,22 @@ function enemyTargetInfo(move, e) {
     return {
       type: 'all',
       label: '你 + ' + (alive.length ? alive.map(function (a) { return '「' + a.name + '」'; }).join('') : '（暂无伙伴）'),
-      note: '群攻',
+      note: '群攻 · 前后排都挨打',
       partnerIndexes: alive.map(function (a) { return a.idx; })
     };
   }
-  if (!alive.length) {
-    return { type: 'front', label: '你', note: hasMech(e, 'hunter') ? '没有伙伴，伤害 +' + (e.mechPower || 3) : '没有前排伙伴', partnerIndexes: [] };
-  }
   if (hasMech(e, 'hunter')) {
+    if (!alive.length) {
+      return { type: 'front', label: '你', note: '没有伙伴，伤害 +' + (e.mechPower || 3), partnerIndexes: [] };
+    }
     const weak = alive.slice().sort(function (a, b) { return a.comp.hp - b.comp.hp; })[0];
-    return { type: 'front', label: '残血伙伴「' + weak.name + '」', note: '猎伙伴 · ' + weak.comp.hp + '/' + weak.comp.maxHp, partnerIndexes: [weak.idx] };
+    return { type: 'front', label: (weak.front ? '残血伙伴「' : '后排伙伴「') + weak.name + '」', note: '猎伙伴 · ' + weak.comp.hp + '/' + weak.comp.maxHp, partnerIndexes: [weak.idx] };
   }
-  const d = alive[0];
-  return { type: 'front', label: '伙伴「' + d.name + '」', note: '最前排 · ' + d.comp.hp + '/' + d.comp.maxHp, partnerIndexes: [d.idx] };
+  if (!front.length) {
+    return { type: 'front', label: '你', note: alive.length ? '没有前排，后排不挡刀' : '没有前排伙伴', partnerIndexes: [] };
+  }
+  const d = front[0];
+  return { type: 'front', label: '前排伙伴「' + d.name + '」', note: '替你挨打 · ' + d.comp.hp + '/' + d.comp.maxHp, partnerIndexes: [d.idx] };
 }
 function enemyTargetedPartnerCounts() {
   const counts = {};
@@ -3381,26 +3407,39 @@ function companionHpFor(id, layer) {
   if (!t || !t.hp) return 0;
   return Math.max(1, Math.round(t.hp * (1 + Math.max(0, (layer || 1) - 1) * 0.12)));
 }
-function summonCompanion(id) {
+function summonCompanion(id, opts) {
   const t = COMPANIONS[id];
-  if (!t) return;
-  if (t.hp) {
-    const hpm = companionHpFor(id, state.layer);
-    state.companions.push({ id: id, hp: hpm, maxHp: hpm, block: 0 });
-  } else state.companions.push({ id: id });
-  log('伙伴「' + t.name + '」已就位：' + t.desc);
+  if (!t) return null;
+  if (!Array.isArray(state.companions)) state.companions = [];
+  const bonusHp = (opts && opts.bonusHp) || 0;
+  const existing = state.companions.find(function (c) { return c && c.id === id && c.hp > 0; });
+  if (existing) {
+    /* 同名唯一：重复部署不叠加效果，只修复刷新耐久/生命 */
+    existing.maxHp = Math.max(existing.maxHp || 0, companionHpFor(id, state.layer) + bonusHp);
+    const before = existing.hp;
+    existing.hp = existing.maxHp;
+    log('伙伴「' + t.name + '」已在场，同名不叠加：修复刷新（' + before + ' → ' + existing.hp + '/' + existing.maxHp + '）。');
+    sound('reward');
+    fx('partner', id);
+    return existing;
+  }
+  const hpm = companionHpFor(id, state.layer) + bonusHp;
+  const cmp = { id: id, hp: hpm, maxHp: hpm, block: 0 };
+  state.companions.push(cmp);
+  log('伙伴「' + t.name + '」已就位（' + (t.front ? '前排生命 ' : '后排耐久 ') + hpm + '）：' + t.desc);
   addSynergy(1);
   sound('reward');
   fx('partner', id);
-  coachOnce('partner', '<b>伙伴</b>会替你挨打。把防御牌拖到它身上能给它加护盾。');
+  coachOnce('partner', '<b>伙伴</b>同名只能上一个，重复打出只修复。前排替你挨打，后排耐久有限、每次触发磨损。');
+  return cmp;
 }
 function triggerCompanions() {
   if (!Array.isArray(state.companions) || state.companions.length === 0) return;
-  const bonus = Math.floor((state.synergyStacks || 0) / 3);
-  state.companions.slice().forEach(function (cmp, ci) {
+  const bonus = synergyBonus(); /* 协同放大封顶 +3，防滚雪球失控 */
+  state.companions.slice().forEach(function (cmp) {
     const t = COMPANIONS[cmp.id];
-    if (!t) return;
-    if (cmp.maxHp && cmp.hp <= 0) return;
+    if (!t || !cmp.maxHp || cmp.hp <= 0) return;
+    const ci = state.companions.indexOf(cmp);
     const v = t.value + bonus;
     if (t.effect === 'block') {
       gainBlock(v, true);
@@ -3419,12 +3458,33 @@ function triggerCompanions() {
       dealDamage(v);
       log('伙伴「' + t.name + '」展开：获得 ' + v + ' 点护盾并造成 ' + v + ' 点伤害。');
     } else if (t.effect === 'heal') {
-      heal(v, true);
-      if (t.id === 'soc') addAlert(-1, true);
-      log('伙伴「' + t.name + '」修复：恢复 ' + v + ' 点生命。');
+      /* SOC：警戒是风险货币，只在高警戒时才回血；协同放大封顶，最高回 2 */
+      const alertBefore = state.alert || 0;
+      addAlert(-1, true);
+      if (alertBefore >= 3) {
+        const healAmt = Math.min(2, t.value + ((state.synergyStacks || 0) >= 9 ? 1 : 0));
+        heal(healAmt, true);
+        log('伙伴「' + t.name + '」压降警戒并修复：警戒 -1，恢复 ' + healAmt + ' 点生命。');
+      } else {
+        log('伙伴「' + t.name + '」压降警戒：警戒 -1（警戒 ≥3 时才回血）。');
+      }
     } else if (t.effect === 'energy') {
       state.energy += t.value;
       log('伙伴「' + t.name + '」提供行动点：+ ' + t.value + '。');
+    }
+    /* 后排磨损：每次触发耐久 -2（无视护盾），耐久耗尽就下线，不再永生 */
+    if (!t.front && cmp.hp > 0) {
+      cmp.hp = Math.max(0, cmp.hp - COMPANION_WEAR);
+      if (cmp.hp <= 0) {
+        log('后排伙伴「' + t.name + '」耐久耗尽，下线了。');
+        const removedIdx = state.companions.indexOf(cmp);
+        state.companions = state.companions.filter(function (c) { return c !== cmp; });
+        if (state.guardIdx === removedIdx) state.guardIdx = -1;
+        else if (state.guardIdx > removedIdx) state.guardIdx--;
+        fx('debuff', '下线');
+      } else {
+        log('后排伙伴「' + t.name + '」磨损 ' + COMPANION_WEAR + '，耐久 ' + cmp.hp + '/' + cmp.maxHp + '。');
+      }
     }
   });
   addSynergy(1);
@@ -3582,8 +3642,6 @@ function playCard(index, targetIdx, partnerIdx) {
   const card = state.hand[index];
   if (!card) return;
   if (isInfraCard(card)) { deployInfra(index); return; }
-  if (card.type === 'system' && state.systems.indexOf(card.id) !== -1) { log('安全系统「' + card.name + '」已上线，同名不叠加。'); return; }
-  if (card.type === 'policy' && state.policies.indexOf(card.id) !== -1) { log('规则「' + card.name + '」已生效，同名不叠加。'); return; }
   const leastPrivReady = state.policies.indexOf('pol_leastpriv') !== -1 && !state.leastPrivUsedThisTurn;
   const payCost = effectiveCardCost(card);
   if (!canAffordCard(payCost)) { log('行动点不够，打不出「' + card.name + '」。'); return; }
@@ -3612,7 +3670,7 @@ function playCard(index, targetIdx, partnerIdx) {
   if (leastPrivReady) state.leastPrivUsedThisTurn = true;
   if (state.nextDiscount && (state.nextDiscount.kind === 'all' || state.nextDiscount.kind === card.type)) state.nextDiscount = null;
   state.hand.splice(index, 1);
-  if (card.type === 'partner' || card.type === 'system' || card.type === 'policy') {
+  if (card.type === 'partner' || card.type === 'person' || card.type === 'system' || card.type === 'policy') {
     /* 常驻牌/已上线联动牌本场战斗不再回到牌堆，也不会再被抽到 */
   } else if (card.exhaust) {
     /* 消耗：本场战斗不再回到牌堆 */
@@ -4465,7 +4523,7 @@ function enemyActOne(e) {
   if (Array.isArray(state.companions)) {
     state.companions.forEach(function (cmp) {
       const t = COMPANIONS[cmp.id];
-      if (t && t.effect === 'reduce') dmg = Math.max(0, dmg - t.value);
+      if (t && t.effect === 'reduce' && cmp.hp > 0) dmg = Math.max(0, dmg - t.value);
     });
   }
   if (isolated) dmg = 0;
@@ -4523,10 +4581,10 @@ function enemyActOne(e) {
 
   /* 伙伴反制（EDR 探针等，随协同缩放；走统一伤害管线，吃漏洞/护盾） */
   if (Array.isArray(state.companions) && move.dmg > 0 && e.hp > 0) {
-    const counterBonus = Math.floor((state.synergyStacks || 0) / 3);
+    const counterBonus = synergyBonus();
     state.companions.slice().forEach(function (cmp, ci) {
       const t = COMPANIONS[cmp.id];
-      if (t && t.effect === 'counter' && e.hp > 0) {
+      if (t && t.effect === 'counter' && cmp.hp > 0 && e.hp > 0) {
         const v = t.value + counterBonus;
         fx('beam', v, Object.assign({ partnerIndex: ci }, enemyFxMeta(e)));
         const beforeHp = e.hp;
@@ -5600,24 +5658,25 @@ function render() {
     if (Array.isArray(state.companions) && state.companions.length > 0) {
       pb.classList.remove('hidden');
       const aimedCounts = enemyTargetedPartnerCounts();
-      pb.innerHTML = '<span class="partner-label">伙伴<em>替你挨打 · 防御牌拖上来加护盾</em></span>' + state.companions.map(function (cmp, i) {
+      pb.innerHTML = '<span class="partner-label">伙伴<em>前排替你挨打 · 后排耐久磨损 · 同名唯一</em></span>' + state.companions.map(function (cmp, i) {
         const t = COMPANIONS[cmp.id];
         if (!t) return '';
         const hasHp = !!cmp.maxHp;
         const pct = hasHp ? Math.max(0, Math.round((cmp.hp / cmp.maxHp) * 100)) : 0;
+        const isFront = !!t.front;
         const isGuard = hasHp && state.guardIdx === i;
         const isAimed = !!aimedCounts[i];
-        return '<div class="partner-unit' + (hasHp ? '' : ' support') + (isGuard ? ' guard-targeted' : '') + (isAimed ? ' intent-targeted' : '') + '" data-partner-index="' + i + '"' +
-          (hasHp ? ' onclick="selectPartner(' + i + ')"' : '') +
+        return '<div class="partner-unit' + (isFront ? '' : ' support') + (isGuard ? ' guard-targeted' : '') + (isAimed ? ' intent-targeted' : '') + '" data-partner-index="' + i + '"' +
+          ' onclick="selectPartner(' + i + ')"' +
           ' title="' + escapeHtml(t.desc) + '">' +
           '<div class="partner-art">' + partnerPortrait(t.id, hasHp ? pct : null) + '</div>' +
           '<div class="partner-main">' +
-            '<div class="partner-name">' + escapeHtml(t.name) + '</div>' +
+            '<div class="partner-name">' + escapeHtml(t.name) + (isFront ? ' · 前排' : ' · 后排') + '</div>' +
             '<div class="partner-eff">' + escapeHtml(t.desc) + '</div>' +
             (hasHp
               ? '<div class="partner-hp-row"><div class="partner-hpbar"><i style="width:' + pct + '%"></i></div>' +
-                '<span class="partner-hpnum" title="伙伴护盾下回合开始清零">' + cmp.hp + '/' + cmp.maxHp + (cmp.block > 0 ? ' · 盾 ' + cmp.block + ' · 下回合清零' : '') + '</span></div>'
-              : '<div class="partner-hp-row"><span class="partner-hpnum">支援型 · 无限</span></div>') +
+                '<span class="partner-hpnum" title="伙伴护盾下回合开始清零">' + (isFront ? '生命 ' : '耐久 ') + cmp.hp + '/' + cmp.maxHp + (cmp.block > 0 ? ' · 盾 ' + cmp.block + ' · 下回合清零' : '') + '</span></div>'
+              : '') +
           '</div>' +
           (isGuard ? '<span class="partner-guard-mark">护盾目标</span>' : '') +
           (isAimed ? '<span class="partner-aim-mark">被瞄准' + (aimedCounts[i] > 1 ? ' ×' + aimedCounts[i] : '') + '</span>' : '') +
@@ -6485,7 +6544,7 @@ function renderOverlay() {
             '<div>❤️ <b>生命</b>归零就输。敌人下回合要干嘛，它头顶都写了。</div>' +
             '<div>⚡ <b>行动点</b>用来出牌。把<b>机房牌</b>打出去，之后每回合点机房多拿行动点。</div>' +
             '<div>🃏 每回合抽 4 张牌，没打出的回合结束会弃掉。</div>' +
-            '<div>🛡️ <b>护盾</b>替你挡伤害；<b>伙伴</b>替你挨打，把防御牌拖到它身上加护盾。</div>' +
+            '<div>🛡️ <b>护盾</b>替你挡伤害；<b>前排伙伴</b>替你挨打，<b>后排伙伴</b>耐久有限、每次触发磨损，群攻和猎伙伴能打到它。伙伴同名只能上一个，重复打出只修复，部署牌都消耗。</div>' +
             '<div>🚨 <b>警戒</b>是风险货币：越高你打得越疼抽得越多，敌人也更疼；点已用机房可超频主动涨，涨满挨风暴但下回合爆发。</div>' +
             '<div>⚙️ <b>三条引擎</b>：漏洞层数让敌人越打越疼，协同让伙伴越强，防线保留护盾。打完第 30 层 BOSS 天亮通关，可继续无尽。</div>' +
             '<div>🗺️ 每层在地图上选一站：战斗拿牌、商店买牌、休息回血，每 10 层打一个 BOSS。</div>' +
